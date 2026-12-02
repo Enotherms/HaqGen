@@ -11,7 +11,7 @@ import {
   PRESET_ORDER,
   scopeLine,
   scopeTitle,
-  showEngineChoice,
+  engineRowKind,
   SLIDER_LABELS,
   summaryLine,
 } from "../logic";
@@ -84,7 +84,7 @@ export function NowPlaying(props: Props) {
           onChange={(key) => onChange({ preset: key })}
         />
       )}
-      {scope.enabled && haqengine.status && (
+      {haqengine.status && engineRowKind(scope, haqengine.status) && (
         <EngineRow scope={scope} haqengine={haqengine} description={Desc({ text: info.engine, restart: S.restartGame })} onEngine={onEngine} />
       )}
       <SegmentedChoice
@@ -148,7 +148,7 @@ function EngineRow({
       onClick={haqengine.install}
     />
   );
-  if (!showEngineChoice({ ...scope, haqengine_installed: status.installed })) {
+  if (engineRowKind(scope, status) !== "choice") {
     return <ActionChoice label={S.engine}>{button}</ActionChoice>;
   }
   return (

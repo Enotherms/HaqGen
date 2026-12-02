@@ -317,3 +317,25 @@ describe("footerLine", () => {
     expect(footerLine(undefined)).toBe("HaqGen");
   });
 });
+
+import { engineRowKind } from "./logic";
+
+describe("engineRowKind", () => {
+  const status = { installed: true, update_available: false, version: "0.1.1", pinned: "0.1.1" };
+  it("shows the engine choice when frame generation is on and HaqEngine is there", () => {
+    expect(engineRowKind({ enabled: true, engine: "lsfg" }, status)).toBe("choice");
+  });
+  it("keeps the update button reachable when frame generation is off", () => {
+    expect(engineRowKind({ enabled: false, engine: "lsfg" }, { ...status, update_available: true, version: "0.1.0" })).toBe("action");
+    expect(engineRowKind({ enabled: false, engine: "haqengine" }, { ...status, update_available: true, version: "0.1.0" })).toBe("action");
+  });
+  it("keeps the install button reachable when frame generation is off", () => {
+    expect(engineRowKind({ enabled: false, engine: "lsfg" }, { ...status, installed: false, version: null })).toBe("action");
+  });
+  it("hides the row when frame generation is off and there is nothing to install or update", () => {
+    expect(engineRowKind({ enabled: false, engine: "lsfg" }, status)).toBeNull();
+  });
+  it("offers install when frame generation is on but HaqEngine is missing", () => {
+    expect(engineRowKind({ enabled: true, engine: "lsfg" }, { ...status, installed: false, version: null })).toBe("action");
+  });
+});

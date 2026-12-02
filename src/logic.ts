@@ -214,6 +214,17 @@ export function haqengineAction(s: { installed: boolean; update_available: boole
   return { label: "Update HaqEngine", line: `HaqEngine ${s.version ?? "unknown version"} → ${s.pinned}` };
 }
 
+/** What the Engine row shows: the per-game engine choice, only the install/update button (installing
+ * and updating HaqEngine applies to every game, so it stays reachable when frame generation is off),
+ * or nothing. */
+export function engineRowKind(
+  scope: { enabled: boolean; engine: "lsfg" | "haqengine" },
+  status: { installed: boolean; update_available: boolean; version: string | null; pinned: string },
+): "choice" | "action" | null {
+  if (showEngineChoice({ ...scope, haqengine_installed: status.installed })) return "choice";
+  return haqengineAction(status).label ? "action" : null;
+}
+
 export function footerLine(version: string | null | undefined): string {
   return version ? `HaqGen ${version}` : "HaqGen";
 }
