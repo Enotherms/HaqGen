@@ -9,9 +9,9 @@ from haqgen.locate import default_steam_roots
 
 LSFG_VK_URL = "https://builds.lsfg-vk.dev/lsfg-vk-2.0.0.tar.xz"
 LSFG_VK_SHA256 = "08bdbdf373a111022df87dac7aa87e3b564bb841f961552e3ca85fea12b5aa74"
-HAQENGINE_VERSION = "0.1.0"
-HAQENGINE_URL = "https://github.com/Enotherms/HaqEngine/releases/download/v0.1.0/haqengine-0.1.0-x86_64-linux.tar.gz"
-HAQENGINE_SHA256 = "1a35147a525890b11dff50319e3fa26bf379adaa17d72e49523eb4bada47e288"
+HAQENGINE_VERSION = "0.1.1"
+HAQENGINE_URL = "https://github.com/Enotherms/HaqEngine/releases/download/v0.1.1/haqengine-0.1.1-x86_64-linux.tar.gz"
+HAQENGINE_SHA256 = "6eef825db8c9962a845b4d2d07faf2662d5f09ffd973565b6481b1f8eed1e387"
 
 
 _LOCK = threading.Lock()

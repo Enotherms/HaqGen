@@ -192,16 +192,18 @@ def test_flatpak_methods_exist(plugin_module):
 
 def test_main_pins_the_haqengine_release(plugin_module):
     import re
-    assert plugin_module.HAQENGINE_VERSION == "0.1.0"
+    assert plugin_module.HAQENGINE_VERSION == "0.1.1"
+    assert plugin_module.HAQENGINE_SHA256 == "6eef825db8c9962a845b4d2d07faf2662d5f09ffd973565b6481b1f8eed1e387"
+    assert plugin_module.HAQENGINE_URL == (
+        "https://github.com/Enotherms/HaqEngine/releases/download/v0.1.1/haqengine-0.1.1-x86_64-linux.tar.gz"
+    )
     assert re.fullmatch(r"[0-9a-f]{64}", plugin_module.HAQENGINE_SHA256)
-    assert plugin_module.HAQENGINE_URL.startswith("https://github.com/Enotherms/HaqEngine/")
-    assert "/v0.1.0/" in plugin_module.HAQENGINE_URL
 
 
 def test_plugin_exposes_haqengine_methods(plugin_module):
     p = plugin_module.Plugin()
     r = asyncio.run(p.get_haqengine())
-    assert r["ok"] is True and r["installed"] is False and r["pinned"] == "0.1.0"
+    assert r["ok"] is True and r["installed"] is False and r["pinned"] == plugin_module.HAQENGINE_VERSION
     r = asyncio.run(p.install_haqengine())
     assert r == {"ok": False, "error": "not_set_up"}
 
