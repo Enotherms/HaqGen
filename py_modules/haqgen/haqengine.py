@@ -12,11 +12,11 @@ import json
 import os
 import shutil
 from pathlib import Path
-from typing import Callable
+from typing import Callable, NamedTuple
 
-from .fsutil import atomic_write
+from .fsutil import atomic_write, clear_path
 from .install import InstallResult, _names, _sha256, extract_archive
-from .manifest import load_manifest, record_paths
+from .manifest import forget_paths, load_manifest, record_paths
 
 LAYER_NAME = "VK_LAYER_ENOTHERMS_haqengine"
 LIB_NAME = "libhaqengine.so"
@@ -51,8 +51,12 @@ def _read_version(data_dir: Path) -> str | None:
     return text or None
 
 
+def is_installed(local_dir: Path) -> bool:
+    return lib_path(local_dir).is_file() and is_haqengine_manifest(layer_manifest_path(local_dir))
+
+
 def engine_status(local_dir: Path, data_dir: Path, pinned: str) -> dict:
-    installed = lib_path(local_dir).is_file() and is_haqengine_manifest(layer_manifest_path(local_dir))
+    installed = is_installed(local_dir)
     version = _read_version(data_dir) if installed else None
     return {"installed": installed, "version": version, "pinned": pinned, "update_available": installed and version != pinned}
 
@@ -90,10 +94,13 @@ def _render(template: str, lib: Path) -> str:
 
 def _replace_file(src: Path, dest: Path, mode: int) -> None:
     tmp = dest.with_name(dest.name + ".haqgen-new")
-    if os.path.lexists(tmp):
-        tmp.unlink()
+    clear_path(tmp)
     try:
-        shutil.copyfile(src, tmp)
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), mode)
+        with os.fdopen(fd, "wb") as out, open(src, "rb") as data:
+            shutil.copyfileobj(data, out)
+            out.flush()
+            os.fsync(out.fileno())
         os.chmod(tmp, mode)
         os.replace(tmp, dest)
     except BaseException:
@@ -115,10 +122,12 @@ def install_haqengine(
     unpack = data_dir / ".haqengine-unpack"
     lib, manifest = lib_path(local_dir), layer_manifest_path(local_dir)
     try:
+        problem = _ownership_problem(local_dir, record_to)
+        if problem:
+            raise FileExistsError(problem)
         data_dir.mkdir(parents=True, exist_ok=True)
-        if os.path.lexists(archive):
-            archive.unlink()
-        shutil.rmtree(unpack, ignore_errors=True)
+        clear_path(archive)
+        clear_path(unpack)
         fetch(url, archive)
         if _sha256(archive) != sha256.lower():
             raise ValueError("Checksum mismatch: the downloaded file is not the expected release")
@@ -133,26 +142,43 @@ def install_haqengine(
             raise FileExistsError(problem)
         lib.parent.mkdir(parents=True, exist_ok=True)
         manifest.parent.mkdir(parents=True, exist_ok=True)
+        record_paths(record_to, [lib, manifest])
         _replace_file(unpack / lib_member, lib, 0o755)
         atomic_write(manifest, rendered)
         atomic_write(version_path(data_dir), version + "\n")
-        record_paths(record_to, [lib, manifest])
         return InstallResult(True, None, [lib, manifest])
     except Exception as exc:
         return InstallResult(False, str(exc) or exc.__class__.__name__, [])
     finally:
-        archive.unlink(missing_ok=True)
-        shutil.rmtree(unpack, ignore_errors=True)
+        for leftover in (archive, unpack):
+            try:
+                clear_path(leftover)
+            except OSError:
+                pass
 
 
-def remove_haqengine(local_dir: Path, data_dir: Path, record_to: Path | None = None) -> tuple[bool, str | None]:
+class RemoveResult(NamedTuple):
+    ok: bool
+    error: str | None
+    detail: str | None
+
+
+def remove_haqengine(local_dir: Path, data_dir: Path, record_to: Path | None = None) -> RemoveResult:
+    """Removes the manifest first, so a failure part-way leaves the engine installed and retryable.
+    `error` is "not_haqengine" when the files are not HaqEngine's, "remove_failed" on an I/O error."""
     problem = _ownership_problem(local_dir, record_to)
     if problem:
-        return False, problem
+        return RemoveResult(False, "not_haqengine", problem)
+    lib, manifest = lib_path(local_dir), layer_manifest_path(local_dir)
     try:
-        layer_manifest_path(local_dir).unlink(missing_ok=True)
-        lib_path(local_dir).unlink(missing_ok=True)
+        manifest.unlink(missing_ok=True)
+        lib.unlink(missing_ok=True)
         version_path(data_dir).unlink(missing_ok=True)
     except OSError as exc:
-        return False, str(exc)
-    return True, None
+        return RemoveResult(False, "remove_failed", str(exc) or exc.__class__.__name__)
+    if record_to is not None:
+        try:
+            forget_paths(record_to, [lib, manifest])
+        except OSError:
+            pass
+    return RemoveResult(True, None, None)

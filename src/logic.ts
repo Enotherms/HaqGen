@@ -18,6 +18,7 @@ const ERROR_TEXT: Record<string, string> = {
   game_not_found: "This game's install folder was not found.",
   not_set_up: "Press Set up first, then install HaqEngine.",
   not_haqengine: "The files at HaqEngine's install location belong to something else, so they were left alone.",
+  remove_failed: "HaqEngine could not be removed. Nothing is broken; try again.",
 };
 
 export function describeError(err: unknown, detail?: string): string {

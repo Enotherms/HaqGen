@@ -7,6 +7,10 @@ describe("describeError", () => {
     expect(describeError("install_url_unknown")).toMatch(/not available yet/i);
     expect(describeError("not_confirmed")).toMatch(/confirm/i);
   });
+  it("tells a failed HaqEngine removal apart from files that are not HaqEngine's", () => {
+    expect(describeError("remove_failed", "read-only")).toMatch(/could not be removed.*read-only/i);
+    expect(describeError("remove_failed")).not.toMatch(/belong to something else/);
+  });
   it("adds the detail for install_failed", () => {
     expect(describeError("install_failed", "Checksum mismatch")).toMatch(/Checksum mismatch/);
   });

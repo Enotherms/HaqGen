@@ -49,6 +49,15 @@ def record_paths(manifest_path: Path, new_paths: list[Path]) -> None:
     atomic_write(manifest_path, json.dumps({"version": current.version, "paths": current.paths}, indent=2))
 
 
+def forget_paths(manifest_path: Path, old_paths: list[Path]) -> None:
+    manifest_path = Path(manifest_path)
+    current = load_manifest(manifest_path)
+    drop = {str(p) for p in old_paths}
+    kept = [p for p in current.paths if p not in drop]
+    if kept != current.paths:
+        atomic_write(manifest_path, json.dumps({"version": current.version, "paths": kept}, indent=2))
+
+
 def _inside(path: Path, roots: list[Path]) -> bool:
     return any(path != r and r in path.parents for r in roots)
 

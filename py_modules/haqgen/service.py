@@ -543,7 +543,7 @@ def get_scope(paths: Paths, app_id: int | None, game_name: str | None) -> dict:
         "fps_cap": _read_fps_cap(_marker(paths, marker_id, "fpscap")),
         "engine": "haqengine" if _read_haqengine(_marker(paths, marker_id, "haqengine")) else "lsfg",
         "haqengine_multiplier": _read_haqengine(_marker(paths, marker_id, "haqengine")),
-        "haqengine_installed": (paths.local_dir / "share" / "vulkan" / "implicit_layer.d" / "haqengine.json").is_file(),
+        "haqengine_installed": he.is_installed(paths.local_dir),
         "error": error,
     }
 
@@ -821,7 +821,7 @@ def install_haqengine(paths: Paths, fetch: Callable, url: str, sha256: str, vers
 
 
 def remove_haqengine(paths: Paths, pinned: str) -> dict:
-    ok, reason = he.remove_haqengine(paths.local_dir, paths.data_dir, paths.manifest_path)
-    if not ok:
-        return {"ok": False, "error": "not_haqengine", "detail": reason}
+    result = he.remove_haqengine(paths.local_dir, paths.data_dir, paths.manifest_path)
+    if not result.ok:
+        return {"ok": False, "error": result.error, "detail": result.detail}
     return haqengine_status(paths, pinned)

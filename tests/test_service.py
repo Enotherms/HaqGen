@@ -908,7 +908,7 @@ def test_scope_reports_whether_haqengine_is_installed(paths):
     layers = paths.local_dir / "share" / "vulkan" / "implicit_layer.d"
     layers.mkdir(parents=True, exist_ok=True)
     (layers / "haqengine.json").write_text("{}")
-    assert service.get_scope(paths, None, None)["haqengine_installed"] is True
+    assert service.get_scope(paths, None, None)["haqengine_installed"] is False
 
 
 def test_set_engine_haqengine_writes_marker_and_scope_reports_it(paths):
@@ -1007,3 +1007,21 @@ def test_remove_haqengine_refuses_foreign_manifest(paths):
     r = service.remove_haqengine(paths, "0.1.0")
     assert r["ok"] is False and r["error"] == "not_haqengine" and r["detail"]
     assert m.exists()
+
+
+def test_remove_haqengine_reports_a_failed_removal_as_such(paths, tmp_path, monkeypatch):
+    from haqgen import haqengine
+    _fake_lsfg(paths)
+    fetch, sha = _haqengine_release(tmp_path)
+    assert service.install_haqengine(paths, fetch, "https://x.invalid/h.tar.gz", sha, "0.1.0")["ok"]
+    manifest = haqengine.layer_manifest_path(paths.local_dir)
+    real_unlink = Path.unlink
+
+    def failing_unlink(self, *args, **kwargs):
+        if self == manifest:
+            raise PermissionError("read-only")
+        return real_unlink(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", failing_unlink)
+    r = service.remove_haqengine(paths, "0.1.0")
+    assert (r["ok"], r["error"]) == (False, "remove_failed") and "read-only" in r["detail"]

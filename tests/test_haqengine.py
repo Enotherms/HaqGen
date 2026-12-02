@@ -163,8 +163,8 @@ def test_foreign_manifest_is_never_replaced_or_removed(tmp_path):
     manifest.write_bytes(foreign)
     release, sha = make_release(tmp_path)
     assert not install(tmp_path, release, sha).ok
-    ok, reason = haqengine.remove_haqengine(local, data)
-    assert ok is False and reason
+    ok, error, reason = haqengine.remove_haqengine(local, data)
+    assert (ok, error) == (False, "not_haqengine") and reason
     assert manifest.read_bytes() == foreign
     assert not haqengine.lib_path(local).exists()
 
@@ -180,7 +180,7 @@ def test_remove_deletes_both_files_and_version(tmp_path):
     local, data, _ = dirs(tmp_path)
     release, sha = make_release(tmp_path)
     assert install(tmp_path, release, sha).ok
-    assert haqengine.remove_haqengine(local, data) == (True, None)
+    assert haqengine.remove_haqengine(local, data) == (True, None, None)
     assert not haqengine.lib_path(local).exists()
     assert not haqengine.layer_manifest_path(local).exists()
     assert not haqengine.version_path(data).exists()
@@ -195,7 +195,6 @@ def test_manifest_check_handles_missing_and_bad_files(tmp_path):
     good = tmp_path / "good.json"
     good.write_text(TEMPLATE)
     assert haqengine.is_haqengine_manifest(good) is True
-    assert isinstance(Path(good), Path)
 
 
 def test_failed_manifest_removal_keeps_engine_retryable(tmp_path, monkeypatch):
@@ -211,7 +210,79 @@ def test_failed_manifest_removal_keeps_engine_retryable(tmp_path, monkeypatch):
         return real_unlink(self, *args, **kwargs)
 
     monkeypatch.setattr(Path, "unlink", failing_unlink)
-    ok, reason = haqengine.remove_haqengine(local, data)
-    assert ok is False and reason
+    ok, error, reason = haqengine.remove_haqengine(local, data)
+    assert (ok, error) == (False, "remove_failed") and "read-only" in reason
     assert haqengine.lib_path(local).exists()
     assert haqengine.engine_status(local, data, VERSION)["installed"] is True
+
+
+def test_failed_first_install_is_recorded_and_can_be_retried(tmp_path, monkeypatch):
+    local, data, record = dirs(tmp_path)
+    release, sha = make_release(tmp_path)
+    manifest = haqengine.layer_manifest_path(local)
+    real_write = haqengine.atomic_write
+
+    def failing_write(path, *args, **kwargs):
+        if Path(path) == manifest:
+            raise OSError("disk full")
+        return real_write(path, *args, **kwargs)
+
+    monkeypatch.setattr(haqengine, "atomic_write", failing_write)
+    assert not install(tmp_path, release, sha).ok
+    recorded = load_manifest(record).paths
+    assert str(haqengine.lib_path(local)) in recorded and str(manifest) in recorded
+    monkeypatch.setattr(haqengine, "atomic_write", real_write)
+    result = install(tmp_path, release, sha)
+    assert result.ok, result.error
+    assert haqengine.engine_status(local, data, VERSION)["installed"] is True
+
+
+def test_foreign_files_are_refused_before_downloading(tmp_path):
+    local, data, record = dirs(tmp_path)
+    manifest = haqengine.layer_manifest_path(local)
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text('{"layer": {"name": "VK_LAYER_OTHER"}}')
+    calls = []
+    result = haqengine.install_haqengine(local, data, record, lambda url, dest: calls.append(url), URL, "0" * 64, VERSION)
+    assert not result.ok and "another layer" in result.error
+    assert calls == []
+
+
+def test_leftover_temp_directories_do_not_block_install(tmp_path):
+    local, data, _ = dirs(tmp_path)
+    lib = haqengine.lib_path(local)
+    manifest = haqengine.layer_manifest_path(local)
+    for leftover in (
+        lib.with_name(lib.name + ".haqgen-new"),
+        manifest.with_name(manifest.name + ".tmp"),
+        data / ".haqengine-download.tmp",
+    ):
+        (leftover / "junk").mkdir(parents=True)
+    release, sha = make_release(tmp_path)
+    result = install(tmp_path, release, sha)
+    assert result.ok, result.error
+    assert lib.read_bytes() == b"ELF-v1"
+    assert not lib.with_name(lib.name + ".haqgen-new").exists()
+
+
+def test_new_library_is_not_written_through_a_planted_link(tmp_path):
+    local, _, _ = dirs(tmp_path)
+    lib = haqengine.lib_path(local)
+    lib.parent.mkdir(parents=True)
+    victim = tmp_path / "victim"
+    victim.write_bytes(b"keep")
+    lib.with_name(lib.name + ".haqgen-new").symlink_to(victim)
+    release, sha = make_release(tmp_path)
+    assert install(tmp_path, release, sha).ok
+    assert victim.read_bytes() == b"keep"
+    assert lib.read_bytes() == b"ELF-v1" and not lib.is_symlink()
+
+
+def test_remove_forgets_the_recorded_paths(tmp_path):
+    local, data, record = dirs(tmp_path)
+    record.parent.mkdir(parents=True)
+    record.write_text('{"version": 1, "paths": ["/keep/me"]}')
+    release, sha = make_release(tmp_path)
+    assert install(tmp_path, release, sha).ok
+    assert haqengine.remove_haqengine(local, data, record) == (True, None, None)
+    assert load_manifest(record).paths == ["/keep/me"]
