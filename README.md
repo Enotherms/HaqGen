@@ -22,7 +22,7 @@ HaqGen is a [Decky Loader](https://decky.xyz) plugin built on [lsfg-vk](https://
 - **Troubleshooting:** health check using lsfg-vk's validator, debug logging, a log viewer and configuration repair.
 - **Clean removal:** lists every item before deletion and removes only what HaqGen created.
 - **No background activity:** nothing runs during gameplay unless you interact with the panel.
-- **HaqEngine (experimental):** install [HaqEngine](https://github.com/Enotherms/HaqEngine) with one button in the panel's *Engine* row (pinned release, checksum-verified), then pick lsfg-vk or HaqEngine per game. Updates and removal are in the panel too.
+- **HaqEngine (experimental):** install [HaqEngine](https://github.com/Enotherms/HaqEngine) with one button in the panel's *Engine* row (pinned release, checksum-verified), then pick lsfg-vk or HaqEngine per game. With HaqEngine, each game also gets an automatic multiplier, a status overlay, an FPS cap held by HaqEngine, and a GPU load limit. Updates and removal are in the panel too.
 
 ## Quick start
 
