@@ -5,6 +5,7 @@ import {
   deleteProfile,
   getScope,
   getState,
+  HaqEngineOption,
   launchOption,
   listGames,
   listProfiles,
@@ -18,6 +19,7 @@ import {
   setEnabled,
   setFpsCap,
   setEngine,
+  setHaqEngineOption,
   setGamescopeCompat,
   setup,
   Settings,
@@ -283,6 +285,17 @@ export function Panel() {
     await loadScope();
   };
 
+  const onHaqEngineOption = async (name: HaqEngineOption, value: boolean | number) => {
+    setScope((cur) => (cur ? { ...cur, haqengine_options: { ...cur.haqengine_options, [name]: value } } : cur));
+    const target = loaded.current?.scope === "game" ? appId : null;
+    const r = await setHaqEngineOption(target, name, value);
+    if (!mounted.current) return;
+    if (!r.ok) setMessage(describeError(r.error));
+    else setSavedAt(Date.now());
+    needsRestart();
+    await loadScope();
+  };
+
   const onDebugLog = async (on: boolean) => {
     setState((cur) => (cur ? { ...cur, debug_log: on } : cur));
     const r = await setDebugLog(on);
@@ -385,6 +398,7 @@ export function Panel() {
             onChange={onChange}
             onFpsCap={onFpsCap}
             onEngine={onEngine}
+            onHaqEngineOption={onHaqEngineOption}
             haqengine={haqengine}
             onSaveForGame={onSaveForGame}
             onUseDefault={onUseDefault}

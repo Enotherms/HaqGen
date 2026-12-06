@@ -39,6 +39,7 @@ else
   export LSFGVK_PROFILE="$name"
 fi
 haq=""
+engine_cap=""
 if [ -z "$off" ] && [ -f "$dir/$scope.haqengine" ] && [ -f "${{HOME}}/.local/share/vulkan/implicit_layer.d/haqengine.json" ]; then
   IFS= read -r haq < "$dir/$scope.haqengine" || [ -n "$haq" ]
 fi
@@ -48,6 +49,22 @@ case "$haq" in
     export DISABLE_LSFGVK=1
     export HAQENGINE=1
     export HAQENGINE_MULTIPLIER="$haq"
+    if [ -e "$dir/$scope.hq-auto" ]; then
+      export HAQENGINE_CADENCE=auto
+    fi
+    if [ -e "$dir/$scope.hq-overlay" ]; then
+      export HAQENGINE_OVERLAY=1
+    fi
+    load=""
+    if [ -f "$dir/$scope.hq-loadcap" ]; then
+      IFS= read -r load < "$dir/$scope.hq-loadcap" || [ -n "$load" ]
+    fi
+    case "$load" in
+      80|85|90|95) export HAQENGINE_LOAD_CAP="$load" ;;
+    esac
+    if [ -e "$dir/$scope.hq-enginecap" ]; then
+      engine_cap=1
+    fi
     ;;
 esac
 if [ -z "$off" ] && [ ! -e "$dir/$scope.gamescope-wsi" ]; then
@@ -60,6 +77,10 @@ fi
 case "$cap" in
   ''|*[!0-9]*) ;;
   *)
+    if [ -n "$engine_cap" ]; then
+      export HAQENGINE_CAP="$cap"
+      exec "$@"
+    fi
     export VKD3D_FRAME_RATE="$cap"
     export DXVK_FRAME_RATE="$cap"
     limit="dxgi.maxFrameRate = $cap; d3d9.maxFrameRate = $cap; dxvk.maxFrameRate = $cap"

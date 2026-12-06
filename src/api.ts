@@ -81,13 +81,24 @@ export interface ScopeResult {
   engine: "lsfg" | "haqengine";
   haqengine_multiplier: number | null;
   haqengine_installed: boolean;
+  haqengine_options: HaqEngineOptions;
   error: string | null;
 }
+
+export interface HaqEngineOptions {
+  auto: boolean;
+  overlay: boolean;
+  engine_cap: boolean;
+  load_cap: number;
+}
+
+export type HaqEngineOption = keyof HaqEngineOptions;
 
 export const getScope = callable<[number | null, string | null], ScopeResult>("get_scope");
 export const saveDefault = callable<[Settings], Result>("save_default");
 export const setFpsCap = callable<[number | null, number], Result>("set_fps_cap");
 export const setEngine = callable<[number | null, string, number], Result>("set_engine");
+export const setHaqEngineOption = callable<[number | null, string, boolean | number], Result>("set_haqengine_option");
 export interface FlatpakApp {
   app_id: string;
   name: string;

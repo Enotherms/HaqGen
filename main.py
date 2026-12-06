@@ -112,6 +112,9 @@ class Plugin:
     async def set_engine(self, app_id, engine, multiplier) -> dict:
         return await _call(service.set_engine, _paths(), app_id, engine, multiplier)
 
+    async def set_haqengine_option(self, app_id, name, value) -> dict:
+        return await _call(service.set_haqengine_option, _paths(), app_id, name, value)
+
     async def set_enabled(self, app_id, enabled: bool) -> dict:
         return await _call(service.set_enabled, _paths(), app_id, enabled)
 

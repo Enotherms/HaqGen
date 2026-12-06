@@ -241,3 +241,55 @@ def test_fps_cap_still_applies_with_haqengine(setup):
     (games / "default.haqengine").write_text("2")
     (games / "default.fpscap").write_text("30")
     assert run_cap(script, home, SteamAppId="9")[0] == "30"
+
+
+OPTIONS = 'printf "%s|%s|%s|%s|%s|%s" "${HAQENGINE_CADENCE-unset}" "${HAQENGINE_OVERLAY-unset}" "${HAQENGINE_LOAD_CAP-unset}" "${HAQENGINE_CAP-unset}" "${VKD3D_FRAME_RATE-unset}" "${DXVK_FRAME_RATE-unset}"'
+
+
+def run_options(script: Path, home: Path, **env_extra) -> dict:
+    env = {"HOME": str(home), "PATH": os.environ["PATH"], **env_extra}
+    out = subprocess.run([str(script), "sh", "-c", OPTIONS], env=env, capture_output=True, text=True, timeout=10)
+    assert out.returncode == 0, out.stderr
+    cadence, overlay, load, cap, vkd3d, dxvk = out.stdout.split("|")
+    return {"cadence": cadence, "overlay": overlay, "load": load, "cap": cap, "vkd3d": vkd3d, "dxvk": dxvk}
+
+
+def test_haqengine_options_set_their_variables(setup):
+    home, script, games = setup
+    install_haqengine_layer(home)
+    (games / "default.haqengine").write_text("3")
+    for name in ["hq-auto", "hq-overlay"]:
+        (games / f"default.{name}").write_text("")
+    (games / "default.hq-loadcap").write_text("90\n")
+    got = run_options(script, home, SteamAppId="9")
+    assert (got["cadence"], got["overlay"], got["load"]) == ("auto", "1", "90")
+
+
+def test_haqengine_options_need_haqengine(setup):
+    home, script, games = setup
+    install_haqengine_layer(home)
+    for name in ["hq-auto", "hq-overlay", "hq-enginecap"]:
+        (games / f"default.{name}").write_text("")
+    (games / "default.hq-loadcap").write_text("90")
+    (games / "default.fpscap").write_text("30")
+    got = run_options(script, home, SteamAppId="9")
+    assert got == {"cadence": "unset", "overlay": "unset", "load": "unset", "cap": "unset", "vkd3d": "30", "dxvk": "30"}
+
+
+def test_engine_cap_moves_the_fps_cap_into_haqengine(setup):
+    home, script, games = setup
+    install_haqengine_layer(home)
+    (games / "default.haqengine").write_text("2")
+    (games / "default.fpscap").write_text("30")
+    (games / "default.hq-enginecap").write_text("")
+    got = run_options(script, home, SteamAppId="9")
+    assert (got["cap"], got["vkd3d"], got["dxvk"]) == ("30", "unset", "unset")
+
+
+def test_bad_load_cap_marker_is_ignored(setup):
+    home, script, games = setup
+    install_haqengine_layer(home)
+    (games / "default.haqengine").write_text("2")
+    for bad in ["", "70", "abc", "$(touch /tmp/pwned)"]:
+        (games / "default.hq-loadcap").write_text(bad)
+        assert run_options(script, home, SteamAppId="9")["load"] == "unset", bad

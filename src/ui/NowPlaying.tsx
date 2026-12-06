@@ -1,17 +1,20 @@
-import { ConfirmModal, Field, PanelSectionRow, showModal, SliderField } from "@decky/ui";
+import { ConfirmModal, Field, PanelSectionRow, showModal, SliderField, ToggleField } from "@decky/ui";
 import { ReactNode } from "react";
-import { ScopeResult, Settings } from "../api";
+import { HaqEngineOption, ScopeResult, Settings } from "../api";
 import { HaqEngineControl } from "./useHaqEngine";
 import {
   FPS_CAPS,
   frameLimitTip,
   haqengineAction,
+  LOAD_CAPS,
+  loadCapLabel,
   multiplierToPosition,
   PRESET_LABELS,
   PRESET_ORDER,
   scopeLine,
   scopeTitle,
   engineRowKind,
+  showHaqEngineOptions,
   SLIDER_LABELS,
   summaryLine,
 } from "../logic";
@@ -29,13 +32,15 @@ interface Props {
   onChange: (s: Settings) => void;
   onFpsCap: (cap: number) => void;
   onEngine: (engine: "lsfg" | "haqengine") => void;
+  onHaqEngineOption: (name: HaqEngineOption, value: boolean | number) => void;
   haqengine: HaqEngineControl;
   onSaveForGame: () => void;
   onUseDefault: () => void;
 }
 
 export function NowPlaying(props: Props) {
-  const { scope, running, saved, picker, create, onMultiplier, onChange, onFpsCap, onEngine, haqengine, onSaveForGame, onUseDefault } = props;
+  const { scope, running, saved, picker, create, onMultiplier, onChange, onFpsCap, onEngine, onHaqEngineOption, haqengine, onSaveForGame, onUseDefault } =
+    props;
   const p = scope.profile;
   const info = {
     frameGen: useInfo(S.frameGenInfo),
@@ -87,6 +92,7 @@ export function NowPlaying(props: Props) {
       {haqengine.status && engineRowKind(scope, haqengine.status) && (
         <EngineRow scope={scope} haqengine={haqengine} description={Desc({ text: info.engine, restart: S.restartGame })} onEngine={onEngine} />
       )}
+      {showHaqEngineOptions(scope) && <HaqEngineOptionsRows scope={scope} onOption={onHaqEngineOption} />}
       <SegmentedChoice
         label={S.fpsCap}
         description={Desc({ text: info.fpsCap, restart: S.restartGame })}
@@ -123,6 +129,42 @@ export function NowPlaying(props: Props) {
           {info.del && <Hint>{info.del}</Hint>}
         </>
       )}
+    </>
+  );
+}
+
+function HaqEngineOptionsRows({ scope, onOption }: { scope: ScopeResult; onOption: (name: HaqEngineOption, value: boolean | number) => void }) {
+  const o = scope.haqengine_options;
+  const info = {
+    auto: useInfo(S.hqAutoInfo),
+    overlay: useInfo(S.hqOverlayInfo),
+    engineCap: useInfo(S.hqEngineCapInfo),
+    loadCap: useInfo(S.hqLoadCapInfo),
+  };
+  const restart = (text?: string) => Desc({ text, restart: S.restartGame });
+  return (
+    <>
+      <PanelSectionRow>
+        <ToggleField label={S.hqAuto} description={restart(info.auto)} checked={o.auto} onChange={(v) => onOption("auto", v)} />
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <ToggleField label={S.hqOverlay} description={restart(info.overlay)} checked={o.overlay} onChange={(v) => onOption("overlay", v)} />
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <ToggleField
+          label={S.hqEngineCap}
+          description={restart(info.engineCap)}
+          checked={o.engine_cap}
+          onChange={(v) => onOption("engine_cap", v)}
+        />
+      </PanelSectionRow>
+      <SegmentedChoice
+        label={S.hqLoadCap}
+        description={restart(info.loadCap)}
+        options={LOAD_CAPS.map((cap) => ({ value: String(cap), label: loadCapLabel(cap) }))}
+        value={String(o.load_cap)}
+        onChange={(v) => onOption("load_cap", Number(v))}
+      />
     </>
   );
 }

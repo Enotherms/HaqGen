@@ -1025,3 +1025,43 @@ def test_remove_haqengine_reports_a_failed_removal_as_such(paths, tmp_path, monk
     monkeypatch.setattr(Path, "unlink", failing_unlink)
     r = service.remove_haqengine(paths, "0.1.0")
     assert (r["ok"], r["error"]) == (False, "remove_failed") and "read-only" in r["detail"]
+
+
+def test_haqengine_options_default_off(paths):
+    assert service.get_scope(paths, None, None)["haqengine_options"] == {"auto": False, "overlay": False, "engine_cap": False, "load_cap": 0}
+
+
+def test_haqengine_options_write_markers_and_scope_reports_them(paths):
+    service.save_profile(paths, 7, "G", {})
+    assert service.set_haqengine_option(paths, 7, "auto", True)["ok"] is True
+    assert service.set_haqengine_option(paths, 7, "overlay", True)["ok"] is True
+    assert service.set_haqengine_option(paths, 7, "engine_cap", True)["ok"] is True
+    assert service.set_haqengine_option(paths, 7, "load_cap", 90)["ok"] is True
+    assert (games_dir(paths) / "7.hq-loadcap").read_text().strip() == "90"
+    assert service.get_scope(paths, 7, "G")["haqengine_options"] == {"auto": True, "overlay": True, "engine_cap": True, "load_cap": 90}
+    assert service.get_scope(paths, None, None)["haqengine_options"]["auto"] is False
+
+
+def test_haqengine_options_turn_off(paths):
+    for name, on in [("auto", True), ("overlay", True), ("engine_cap", True), ("load_cap", 85)]:
+        service.set_haqengine_option(paths, None, name, on)
+    for name, off in [("auto", False), ("overlay", False), ("engine_cap", False), ("load_cap", 0)]:
+        assert service.set_haqengine_option(paths, None, name, off)["ok"] is True
+    assert not any(games_dir(paths).glob("default.hq-*"))
+
+
+@pytest.mark.parametrize(
+    "name,value",
+    [("speed", True), ("auto", 1), ("overlay", "yes"), ("load_cap", 70), ("load_cap", True), ("load_cap", 90.0), ("engine_cap", None)],
+)
+def test_haqengine_options_reject_bad_values(paths, name, value):
+    assert service.set_haqengine_option(paths, None, name, value)["ok"] is False
+    assert not any(games_dir(paths).glob("default.hq-*")) if games_dir(paths).exists() else True
+
+
+def test_delete_profile_removes_haqengine_options(paths):
+    service.save_profile(paths, 7, "G", {})
+    service.set_haqengine_option(paths, 7, "overlay", True)
+    service.set_haqengine_option(paths, 7, "load_cap", 90)
+    service.delete_profile(paths, 7, "G")
+    assert not any(games_dir(paths).glob("7.hq-*"))

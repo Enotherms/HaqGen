@@ -38,7 +38,7 @@ from .presets import (
 )
 
 PROFILE_PREFIX = "HaqGen "
-MARKER_SUFFIXES = ("profile", "off", "gamescope-wsi", "fpscap", "haqengine")
+MARKER_SUFFIXES = ("profile", "off", "gamescope-wsi", "fpscap", "haqengine", "hq-auto", "hq-overlay", "hq-enginecap", "hq-loadcap")
 MAX_DOWNLOAD = 64 * 1024 * 1024
 KEEP_BACKUPS = 3
 
@@ -69,6 +69,8 @@ def _settings(value) -> dict:
     return value
 FPS_CAP_RANGE = (10, 240)
 HAQENGINE_MULTIPLIERS = (2, 3, 4)
+HAQENGINE_FLAGS = {"auto": "hq-auto", "overlay": "hq-overlay", "engine_cap": "hq-enginecap"}
+HAQENGINE_LOAD_CAPS = (80, 85, 90, 95)
 
 
 @dataclass
@@ -544,6 +546,7 @@ def get_scope(paths: Paths, app_id: int | None, game_name: str | None) -> dict:
         "engine": "haqengine" if _read_haqengine(_marker(paths, marker_id, "haqengine")) else "lsfg",
         "haqengine_multiplier": _read_haqengine(_marker(paths, marker_id, "haqengine")),
         "haqengine_installed": he.is_installed(paths.local_dir),
+        "haqengine_options": _read_haqengine_options(paths, marker_id),
         "error": error,
     }
 
@@ -659,6 +662,45 @@ def set_engine(paths: Paths, app_id: int | None, engine, multiplier) -> dict:
             marker.unlink(missing_ok=True)
         else:
             _write_marker(marker, f"{multiplier}\n")
+    except OSError as exc:
+        return _fail(str(exc))
+    return {"ok": True}
+
+
+def _read_haqengine_options(paths: Paths, marker_id: int | None) -> dict:
+    options = {name: _marker(paths, marker_id, suffix).exists() for name, suffix in HAQENGINE_FLAGS.items()}
+    try:
+        text = _marker(paths, marker_id, "hq-loadcap").read_text(encoding="utf-8").strip()
+    except OSError:
+        text = ""
+    options["load_cap"] = int(text) if text.isdigit() and int(text) in HAQENGINE_LOAD_CAPS else 0
+    return options
+
+
+def set_haqengine_option(paths: Paths, app_id: int | None, name, value) -> dict:
+    """HaqEngine settings the launcher passes on while this scope runs HaqEngine: "auto"
+    (automatic multiplier), "overlay" (status overlay), "engine_cap" (the FPS cap held by HaqEngine
+    instead of DXVK/vkd3d) as booleans, and "load_cap" (GPU busy target, 0 for off)."""
+    if name in HAQENGINE_FLAGS:
+        if not isinstance(value, bool):
+            return _fail(f"{name} must be on or off")
+        suffix, text = HAQENGINE_FLAGS[name], "" if value else None
+    elif name == "load_cap":
+        if isinstance(value, bool) or not isinstance(value, int) or (value != 0 and value not in HAQENGINE_LOAD_CAPS):
+            return _fail("GPU load limit must be off, 80, 85, 90 or 95")
+        suffix, text = "hq-loadcap", f"{value}\n" if value else None
+    else:
+        return _fail("unknown HaqEngine option")
+    try:
+        app_id = _scope_id(app_id)
+    except ValueError as exc:
+        return _fail(str(exc))
+    try:
+        marker = _games(paths) / _marker(paths, app_id, suffix).name
+        if text is None:
+            marker.unlink(missing_ok=True)
+        else:
+            _write_marker(marker, text)
     except OSError as exc:
         return _fail(str(exc))
     return {"ok": True}

@@ -339,3 +339,22 @@ describe("engineRowKind", () => {
     expect(engineRowKind({ enabled: true, engine: "lsfg" }, { ...status, installed: false, version: null })).toBe("action");
   });
 });
+
+import { LOAD_CAPS, loadCapLabel, showHaqEngineOptions } from "./logic";
+
+describe("showHaqEngineOptions", () => {
+  it("shows only while frame generation runs on an installed HaqEngine", () => {
+    expect(showHaqEngineOptions({ enabled: true, engine: "haqengine", haqengine_installed: true })).toBe(true);
+    expect(showHaqEngineOptions({ enabled: true, engine: "lsfg", haqengine_installed: true })).toBe(false);
+    expect(showHaqEngineOptions({ enabled: false, engine: "haqengine", haqengine_installed: true })).toBe(false);
+    expect(showHaqEngineOptions({ enabled: true, engine: "haqengine", haqengine_installed: false })).toBe(false);
+  });
+});
+
+describe("load cap choices", () => {
+  it("match what the backend accepts", () => {
+    expect([...LOAD_CAPS]).toEqual([0, 80, 85, 90, 95]);
+    expect(loadCapLabel(0)).toBe("Off");
+    expect(loadCapLabel(90)).toBe("90%");
+  });
+});

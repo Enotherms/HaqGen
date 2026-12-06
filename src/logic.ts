@@ -129,6 +129,16 @@ export function showEngineChoice(scope: { enabled: boolean; haqengine_installed:
   return scope.enabled && (scope.haqengine_installed || scope.engine === "haqengine");
 }
 
+export function showHaqEngineOptions(scope: { enabled: boolean; engine: "lsfg" | "haqengine"; haqengine_installed: boolean }): boolean {
+  return scope.enabled && scope.engine === "haqengine" && scope.haqengine_installed;
+}
+
+export const LOAD_CAPS = [0, 80, 85, 90, 95] as const;
+
+export function loadCapLabel(cap: number): string {
+  return cap === 0 ? "Off" : `${cap}%`;
+}
+
 export function positionToMultiplier(position: number): number | null {
   if (position <= 0) return null;
   return Math.min(4, Math.round(position) + 1);
