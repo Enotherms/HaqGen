@@ -132,29 +132,6 @@ export function InlineAction({ note, action, disabled, onClick }: { note: string
   );
 }
 
-/** A quiet heading that splits one collapsible section into parts, with a divider above it. */
-export function SubHeading({ children, danger }: { children: ReactNode; danger?: boolean }) {
-  return (
-    <PanelSectionRow>
-      <div
-        style={{
-          width: "100%",
-          marginTop: STEP,
-          paddingTop: STEP * 1.5,
-          borderTop: `1px solid ${C.divider}`,
-          fontSize: 12,
-          fontWeight: 600,
-          letterSpacing: "0.04em",
-          textTransform: "uppercase",
-          color: danger ? C.danger : C.hint,
-        }}
-      >
-        {children}
-      </div>
-    </PanelSectionRow>
-  );
-}
-
 /** The version and a link to the source, at the bottom of the panel. */
 export function Footer({ text, linkLabel, onLink }: { text: string; linkLabel: string; onLink: () => void }) {
   return (

@@ -14,11 +14,8 @@ export const S = {
   settingUp: "Setting up...",
   setupDone: "Setup complete.",
 
-  nowPlaying: "Now Playing",
-  profileSection: "Profile",
   profile: "Profile",
   profileFollowsGame: "Follows the running game.",
-  autoSave: "Changes save automatically.",
   saved: "✓ Saved",
 
   frameGen: "Frame generation",
@@ -52,10 +49,18 @@ export const S = {
   deleteConfirmOk: "Delete",
   createProfile: "Create profile",
   createProfileHint: "Pick a game. Starts from Default.",
+  chooseGame: "Choose a game",
+  frameGenToggle: "Frame generation",
+  frameGenToggleInfo: "Turning it off or on needs a game restart.",
   noGamesToCreate: "Every installed game has a profile.",
   created: (game: string) => `Profile created for ${game}.`,
 
   launchTitle: "Launch option",
+  settingsTitle: "HaqGen settings",
+  openSettings: "Open HaqGen settings",
+  allSettings: "All settings",
+  allSettingsInfo: "Launch option, Flatpak, logs and reset.",
+  about: "About",
   copyLaunch: "Copy launch option",
   launchHow: "Paste into each game's Launch Options.",
   copied: "Copied. Paste it in the game's Properties › Launch Options.",
@@ -70,7 +75,6 @@ export const S = {
   gamescope: "Gamescope compatibility",
   gamescopeNote: "Needed in Game Mode. May turn off HDR.",
 
-  more: "More",
   flatpak: "Flatpak apps",
   haqengineInstalling: "Installing HaqEngine...",
   haqengineDone: "HaqEngine is ready. Restart a game to use it.",
@@ -86,7 +90,6 @@ export const S = {
   flatpakUnsupported: "Runtime not supported",
   flatpakInstalling: "Installing for Flatpak (about a minute). Other changes apply when it finishes.",
   troubleshooting: "Troubleshooting",
-  dangerZone: "Danger zone",
   healthCheck: "Health check",
   checking: "Checking...",
   debugLog: "Debug log",
@@ -114,5 +117,4 @@ export const S = {
   resetConfigClean: "lsfg-vk config is already clean.",
   removeData: "Remove plugin data",
   removeInfo: "Asks first. Restart running games.",
-  noRestart: "No restart needed.",
 };

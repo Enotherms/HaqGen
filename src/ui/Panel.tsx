@@ -1,4 +1,4 @@
-import { ConfirmModal, Navigation, PanelSection, PanelSectionRow, showModal } from "@decky/ui";
+import { PanelSection, PanelSectionRow } from "@decky/ui";
 import { toaster } from "@decky/api";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -6,16 +6,12 @@ import {
   getScope,
   getState,
   HaqEngineOption,
-  launchOption,
   listGames,
   listProfiles,
   ProfileEntry,
-  readLog,
-  resetDefaults,
   saveDefault,
   saveProfile,
   ScopeResult,
-  setDebugLog,
   setEnabled,
   setFpsCap,
   setEngine,
@@ -27,7 +23,6 @@ import {
 } from "../api";
 import { readCache, writeCache } from "../cache";
 import { C } from "../colors";
-import { copyText } from "../clipboard";
 import {
   creatableGames,
   debounce,
@@ -36,29 +31,26 @@ import {
   layersWarning,
   positionToMultiplier,
   engineMultiplier,
-  footerLine,
   restartBanner,
 } from "../logic";
 import { S } from "../strings";
 import { Advanced } from "./Advanced";
 import { InfoContext } from "./info";
-import { LaunchSection } from "./LaunchSection";
-import { DangerZone, ResetConfigButton, Troubleshooting } from "./MoreSection";
-import { FlatpakSection } from "./FlatpakSection";
+import { ResetConfigButton } from "./MoreSection";
+import { onChanged } from "./events";
+import { openSettings } from "./SettingsPage";
 import { useHaqEngine } from "./useHaqEngine";
 import { NowPlaying } from "./NowPlaying";
 import { loadValue, saveValue } from "./persist";
 import { StatusCard } from "./StatusCard";
 import { CreateProfile } from "./CreateProfile";
 import { ProfilePicker } from "./ProfilePicker";
-import { CollapseRow, Footer, SubHeading, ThemeStyle, TopBar } from "./theme";
+import { CollapseRow, Hint, PlainButton, ThemeStyle, TopBar } from "./theme";
 import { useRunningGame } from "./useRunningGame";
 
 const KEY_INFO = "haqgen.showInfo";
-const SOURCE_URL = "https://github.com/Enotherms/HaqGen";
 const KEY_PICKED = "haqgen.pickedProfile";
 const KEY_ADVANCED = "haqgen.showAdvanced";
-const KEY_MORE = "haqgen.showMore";
 const DEFAULT_KEY = 0;
 
 function toast(body: string) {
@@ -103,7 +95,6 @@ export function Panel() {
   const [restartFor, setRestartFor] = useState<number | null>(null);
   const [showInfo, setShowInfo] = useState(() => loadValue(KEY_INFO) === "1");
   const [showAdvanced, setShowAdvanced] = useState(() => loadValue(KEY_ADVANCED) === "1");
-  const [showMore, setShowMore] = useState(() => loadValue(KEY_MORE) === "1");
   const mounted = useRef(true);
   const loaded = useRef<ScopeResult | null>(null);
 
@@ -116,7 +107,6 @@ export function Panel() {
   useEffect(() => saveValue(KEY_INFO, showInfo ? "1" : "0"), [showInfo]);
   useEffect(() => saveValue(KEY_PICKED, picked ? JSON.stringify(picked) : null), [picked]);
   useEffect(() => saveValue(KEY_ADVANCED, showAdvanced ? "1" : "0"), [showAdvanced]);
-  useEffect(() => saveValue(KEY_MORE, showMore ? "1" : "0"), [showMore]);
 
   const refresh = useCallback(async () => {
     try {
@@ -160,6 +150,16 @@ export function Panel() {
       })
       .catch(() => {});
   }, [refresh, loadProfiles]);
+
+  useEffect(
+    () =>
+      onChanged(() => {
+        refresh();
+        loadScope();
+        loadProfiles();
+      }),
+    [refresh, loadScope, loadProfiles]
+  );
 
   useEffect(() => {
     if (savedAt === null) return;
@@ -296,39 +296,6 @@ export function Panel() {
     await loadScope();
   };
 
-  const onDebugLog = async (on: boolean) => {
-    setState((cur) => (cur ? { ...cur, debug_log: on } : cur));
-    const r = await setDebugLog(on);
-    if (!mounted.current) return;
-    if (!r.ok) setMessage(describeError(r.error));
-    needsRestart();
-    await refresh();
-  };
-
-  const onCopy = async () => {
-    const text = await launchOption();
-    toast((await copyText(text)) ? S.copied : S.copyFailed(text));
-  };
-
-  const onShowLog = async () => {
-    const text = await readLog(200);
-    showModal(
-      <ConfirmModal strTitle={S.logTitle} strOKButtonText={S.close} bAlertDialog>
-        <pre style={{ fontSize: 12, whiteSpace: "pre-wrap", maxHeight: 360, overflow: "auto" }}>{text || S.logEmpty}</pre>
-      </ConfirmModal>
-    );
-  };
-
-  const onReset = async () => {
-    const r = await resetDefaults();
-    toast(r.ok ? S.resetDone : describeError(r.error));
-    needsRestart();
-    setPicked(null);
-    await loadScope();
-    await loadProfiles();
-    await refresh();
-  };
-
   const onSetup = async () => {
     const r = await setup();
     if (!mounted.current) return;
@@ -406,42 +373,12 @@ export function Panel() {
         </PanelSection>
       )}
       <PanelSection title={S.sectionSettings}>
-        <LaunchSection onCopy={onCopy} />
         <CollapseRow label={S.advanced} open={showAdvanced} onToggle={() => setShowAdvanced((v) => !v)} />
         {showAdvanced && scope && (
-          <>
-            <Advanced profile={scope.profile} onChange={onChange} gamescope={scope.gamescope_compat} onGamescope={onGamescope} />
-            <SubHeading>{S.flatpak}</SubHeading>
-            <FlatpakSection />
-          </>
+          <Advanced profile={scope.profile} onChange={onChange} gamescope={scope.gamescope_compat} onGamescope={onGamescope} />
         )}
-        <CollapseRow label={S.troubleshooting} open={showMore} onToggle={() => setShowMore((v) => !v)} />
-        {showMore && (
-          <>
-            <Troubleshooting debugLog={state.debug_log ?? false} onDebugLog={onDebugLog} onShowLog={onShowLog} />
-            <SubHeading danger>{S.resetAndRemove}</SubHeading>
-            <DangerZone
-              haqengine={haqengine}
-              onReset={onReset}
-              onConfigReset={reloadAll}
-              onRemoved={async () => {
-                needsRestart();
-                setPicked(null);
-                await reloadAll();
-              }}
-            />
-          </>
-        )}
-      </PanelSection>
-      <PanelSection>
-        <Footer
-          text={footerLine(state.plugin_version)}
-          linkLabel={S.source}
-          onLink={() => {
-            Navigation.CloseSideMenus();
-            Navigation.NavigateToExternalWeb(SOURCE_URL);
-          }}
-        />
+        <PlainButton onClick={openSettings}>{S.allSettings}</PlainButton>
+        <Hint>{S.allSettingsInfo}</Hint>
       </PanelSection>
     </InfoContext.Provider>
   );
