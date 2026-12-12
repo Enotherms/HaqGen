@@ -12,10 +12,8 @@ describe("colour palette", () => {
   });
   it("keeps the restart tag, danger heading and divider in the palette", () => {
     const names = PAIRS.map(([name]) => name);
-    expect(names).toContain("restart tag text");
     expect(names).toContain("danger heading on background");
     expect(names).toContain("divider vs background");
-    expect(C.warningSurface).toMatch(/^#[0-9a-f]{6}$/);
     expect(C.divider).toMatch(/^#[0-9a-f]{6}$/);
   });
   it("computes contrast correctly", () => {

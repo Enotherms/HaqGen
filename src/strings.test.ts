@@ -10,11 +10,12 @@ describe("panel text", () => {
       expect((value as string).length, key).toBeLessThanOrEqual(48);
     }
   });
-  it("keeps restart tags to a few words", () => {
-    for (const key of ["restartGame", "restartOnOff", "restartApp"] as const) {
-      expect(S[key], key).toMatch(/restart/i);
-      expect(S[key].length, key).toBeLessThanOrEqual(22);
-    }
+  it("says what a config reset removes before it runs", () => {
+    expect(S.resetConfigConfirmBody).toMatch(/per-game setting/);
+    expect(S.resetConfigConfirmBody).toMatch(/backup/i);
+  });
+  it("tells Flatpak users to restart the app", () => {
+    expect(S.flatpakHint).toMatch(/restart the app/i);
   });
   it("explains the advanced settings in plain words", () => {
     expect(S.perfModelInfo).toMatch(/GPU/);

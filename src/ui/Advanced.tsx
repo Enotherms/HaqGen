@@ -2,7 +2,7 @@ import { PanelSectionRow, SliderField, ToggleField } from "@decky/ui";
 import { ProfileInfo, Settings } from "../api";
 import { S } from "../strings";
 import { useInfo } from "./info";
-import { Desc, Hint } from "./theme";
+import { Hint } from "./theme";
 
 export function Advanced({
   profile,
@@ -32,7 +32,7 @@ export function Advanced({
         />
       </PanelSectionRow>
       <PanelSectionRow>
-        <ToggleField label={S.gamescope} description={Desc({ text: S.gamescopeNote, restart: S.restartGame })} checked={gamescope} onChange={onGamescope} />
+        <ToggleField label={S.gamescope} description={S.gamescopeNote} checked={gamescope} onChange={onGamescope} />
       </PanelSectionRow>
       <PanelSectionRow>
         <ToggleField

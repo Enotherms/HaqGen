@@ -1,10 +1,10 @@
 import { S } from "../strings";
-import { Hint, PrimaryButton } from "./theme";
+import { Hint, PlainButton } from "./theme";
 
 export function LaunchSection({ onCopy }: { onCopy: () => void }) {
   return (
     <>
-      <PrimaryButton onClick={onCopy}>{S.copyLaunch}</PrimaryButton>
+      <PlainButton onClick={onCopy}>{S.copyLaunch}</PlainButton>
       <Hint>{S.launchHow}</Hint>
     </>
   );

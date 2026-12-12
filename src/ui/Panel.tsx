@@ -314,7 +314,7 @@ export function Panel() {
     const text = await readLog(200);
     showModal(
       <ConfirmModal strTitle={S.logTitle} strOKButtonText={S.close} bAlertDialog>
-        <pre style={{ fontSize: 11, whiteSpace: "pre-wrap", maxHeight: 360, overflow: "auto" }}>{text || S.logEmpty}</pre>
+        <pre style={{ fontSize: 12, whiteSpace: "pre-wrap", maxHeight: 360, overflow: "auto" }}>{text || S.logEmpty}</pre>
       </ConfirmModal>
     );
   };
@@ -405,10 +405,8 @@ export function Panel() {
           />
         </PanelSection>
       )}
-      <PanelSection title={S.sectionLaunch}>
-        <LaunchSection onCopy={onCopy} />
-      </PanelSection>
       <PanelSection title={S.sectionSettings}>
+        <LaunchSection onCopy={onCopy} />
         <CollapseRow label={S.advanced} open={showAdvanced} onToggle={() => setShowAdvanced((v) => !v)} />
         {showAdvanced && scope && (
           <>
@@ -420,11 +418,12 @@ export function Panel() {
         <CollapseRow label={S.troubleshooting} open={showMore} onToggle={() => setShowMore((v) => !v)} />
         {showMore && (
           <>
-            <Troubleshooting debugLog={state.debug_log ?? false} onDebugLog={onDebugLog} onShowLog={onShowLog} onConfigReset={reloadAll} />
+            <Troubleshooting debugLog={state.debug_log ?? false} onDebugLog={onDebugLog} onShowLog={onShowLog} />
             <SubHeading danger>{S.resetAndRemove}</SubHeading>
             <DangerZone
               haqengine={haqengine}
               onReset={onReset}
+              onConfigReset={reloadAll}
               onRemoved={async () => {
                 needsRestart();
                 setPicked(null);

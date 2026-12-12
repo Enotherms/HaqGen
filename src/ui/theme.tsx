@@ -1,6 +1,6 @@
 import { DialogButton, Focusable, PanelSectionRow } from "@decky/ui";
 import { CSSProperties, ReactNode } from "react";
-import { FaChevronDown, FaChevronUp, FaGithub, FaInfoCircle, FaRedo } from "react-icons/fa";
+import { FaChevronDown, FaChevronUp, FaGithub, FaInfoCircle } from "react-icons/fa";
 import { C } from "../colors";
 
 const STEP = 8;
@@ -90,7 +90,7 @@ export function SegmentedChoice<T extends string>({
                 aria-pressed={active}
                 className={active ? "haqgen-seg haqgen-seg-active" : "haqgen-seg"}
                 onClick={() => onChange(o.value)}
-                style={{ flex: 1, minWidth: 0, padding: "0 4px", height: 36, minHeight: 36, fontSize: 13, borderRadius: 4 }}
+                style={{ flex: 1, minWidth: 0, padding: "0 4px", height: 40, minHeight: 40, fontSize: 13, borderRadius: 4 }}
               >
                 {o.label}
               </DialogButton>
@@ -124,45 +124,10 @@ export function InlineAction({ note, action, disabled, onClick }: { note: string
       <DialogButton
         disabled={disabled}
         onClick={onClick}
-        style={{ width: "100%", padding: "0 4px", height: 36, minHeight: 36, fontSize: 13, borderRadius: 4, opacity: disabled ? 0.5 : 1 }}
+        style={{ width: "100%", padding: "0 4px", height: 40, minHeight: 40, fontSize: 13, borderRadius: 4, opacity: disabled ? 0.5 : 1 }}
       >
         {action}
       </DialogButton>
-    </>
-  );
-}
-
-/** An amber tag saying a change takes effect only after a restart; always visible. */
-export function RestartTag({ children }: { children: ReactNode }) {
-  return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 4,
-        marginTop: 4,
-        padding: "1px 6px",
-        borderRadius: 4,
-        fontSize: 11,
-        fontWeight: 600,
-        color: C.warning,
-        background: C.warningSurface,
-      }}
-    >
-      <FaRedo aria-hidden="true" style={{ width: 9, height: 9 }} />
-      {children}
-    </span>
-  );
-}
-
-/** A setting's description: optional text, then an optional restart tag on its own line. */
-export function Desc({ text, restart }: { text?: string; restart?: string }): ReactNode {
-  if (!text && !restart) return undefined;
-  return (
-    <>
-      {text && <span>{text}</span>}
-      {text && restart && <br />}
-      {restart && <RestartTag>{restart}</RestartTag>}
     </>
   );
 }
@@ -201,7 +166,8 @@ export function Footer({ text, linkLabel, onLink }: { text: string; linkLabel: s
         <span style={{ fontSize: 12, color: C.hint }}>{text}</span>
         <DialogButton
           onClick={onLink}
-          style={{ display: "flex", alignItems: "center", gap: 6, width: "auto", minWidth: 0, height: 32, minHeight: 32, padding: "0 12px", fontSize: 13, borderRadius: 4 }}
+          className="haqgen-quiet"
+          style={{ display: "flex", alignItems: "center", gap: 6, width: "auto", minWidth: 0, height: 40, minHeight: 40, padding: "0 12px", fontSize: 13, borderRadius: 4 }}
         >
           <FaGithub aria-hidden="true" />
           {linkLabel}
@@ -220,6 +186,8 @@ const CSS = `
 .haqgen-seg-active.gpfocus { background: ${C.accentFocus} !important; color: ${C.onAccentFocus} !important; }
 .haqgen-info-on { background: ${C.accent} !important; color: ${C.onAccent} !important; }
 .haqgen-info-on.gpfocus { background: ${C.accentFocus} !important; color: ${C.onAccentFocus} !important; }
+.haqgen-quiet { background: ${C.surface} !important; color: ${C.text} !important; }
+.haqgen-quiet.gpfocus, .haqgen-quiet:hover { background: ${C.accentFocus} !important; color: ${C.onAccentFocus} !important; }
 .haqgen-collapse-danger { color: ${C.danger} !important; }
 .haqgen-collapse-danger.gpfocus { background: ${C.danger} !important; color: ${C.onDanger} !important; }
 `;
@@ -291,10 +259,10 @@ export function TopBar({
           style={{
             width: "auto",
             minWidth: 0,
-            height: 30,
-            minHeight: 30,
+            height: 40,
+            minHeight: 40,
             padding: `0 ${STEP * 1.5}px`,
-            fontSize: 12,
+            fontSize: 13,
             flexShrink: 0,
             display: "flex",
             alignItems: "center",

@@ -23,7 +23,6 @@ export const S = {
 
   frameGen: "Frame generation",
   multiplier: "Multiplier",
-  sectionLaunch: "Launch",
   sectionSettings: "Settings",
   resetAndRemove: "Reset and remove",
   source: "GitHub",
@@ -80,7 +79,7 @@ export const S = {
   haqengineRemoved: "HaqEngine removed.",
   haqengineRemoveTitle: "Remove HaqEngine?",
   haqengineRemoveBody: "Games set to HaqEngine will use lsfg-vk until you install it again.",
-  flatpakHint: "Uses the Default profile.",
+  flatpakHint: "Uses the Default profile. Restart the app.",
   flatpakLoading: "Looking for Flatpak apps...",
   flatpakNone: "No Flatpak apps installed.",
   flatpakMissing: "Flatpak was not found on this Deck.",
@@ -107,13 +106,13 @@ export const S = {
   resetConfirmOk: "Reset",
   resetConfig: "Reset lsfg-vk config",
   resetConfigInfo: "Backup kept. Removes other tools' profiles.",
+  resetConfigConfirmTitle: "Reset lsfg-vk config?",
+  resetConfigConfirmBody:
+    "Writes a clean lsfg-vk config with only HaqGen's Default profile. Every game profile, per-game setting and other tools' profiles are removed. A backup of the current file is kept.",
   resetConfigDone: (backup: string | null | undefined) =>
     backup ? `lsfg-vk config reset. Backup: ${backup}` : "lsfg-vk config created.",
   resetConfigClean: "lsfg-vk config is already clean.",
   removeData: "Remove plugin data",
   removeInfo: "Asks first. Restart running games.",
   noRestart: "No restart needed.",
-  restartGame: "Restart game",
-  restartOnOff: "Off/on: restart game",
-  restartApp: "Restart app",
 };

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { FlatpakApp, flatpakSet, flatpakState } from "../api";
 import { describeError } from "../logic";
 import { S } from "../strings";
-import { Desc, Hint } from "./theme";
+import { Hint } from "./theme";
 
 export function FlatpakSection() {
   const [apps, setApps] = useState<FlatpakApp[] | null>(null);
@@ -48,7 +48,7 @@ export function FlatpakSection() {
   if (apps.length === 0) return <Hint>{S.flatpakNone}</Hint>;
   return (
     <>
-      <Hint>{Desc({ text: S.flatpakHint, restart: S.restartApp })}</Hint>
+      <Hint>{S.flatpakHint}</Hint>
       {busy && <Hint>{S.flatpakInstalling}</Hint>}
       {apps.map((app) => (
         <PanelSectionRow key={app.app_id}>
