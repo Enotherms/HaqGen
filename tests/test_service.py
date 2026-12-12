@@ -1087,3 +1087,49 @@ def test_two_resets_in_the_same_second_keep_both_backups(paths, tmp_path, monkey
     service.reset_lsfg_config(paths)
     texts = {b.read_text(encoding="utf-8") for b in paths.config_path.parent.glob("conf.toml.haqgen-backup-*")}
     assert texts == {"version = 2\n# first\n", "version = 2\n# second\n"}
+
+
+def test_renamed_game_still_finds_its_profile(paths):
+    assert service.save_profile(paths, 42, "Old Name", {"multiplier": 3})["ok"] is True
+    scope = service.get_scope(paths, 42, "New Name")
+    assert scope["scope"] == "game"
+    assert scope["profile"]["multiplier"] == 3
+    assert service.get_profile(paths, 42, "New Name")["multiplier"] == 3
+
+
+def test_saving_a_renamed_game_updates_its_profile_instead_of_adding_one(paths):
+    service.save_profile(paths, 42, "Old Name", {"multiplier": 3})
+    service.save_profile(paths, 42, "New Name", {"multiplier": 4})
+    names = [p.name for p in load_config(paths.config_path).profiles if p.name.startswith("HaqGen 42 ")]
+    assert names == ["HaqGen 42 Old Name"]
+    assert service.get_scope(paths, 42, "New Name")["profile"]["multiplier"] == 4
+
+
+def test_deleting_a_renamed_game_removes_its_profile(paths):
+    service.save_profile(paths, 42, "Old Name", {})
+    assert service.delete_profile(paths, 42, "New Name")["ok"] is True
+    assert not any(p.name.startswith("HaqGen 42 ") for p in load_config(paths.config_path).profiles)
+
+
+def test_profile_marker_for_another_game_is_ignored(paths):
+    service.save_profile(paths, 42, "Game", {})
+    (games_dir(paths) / "42.profile").write_text("HaqGen Default\n", encoding="utf-8")
+    assert service.get_scope(paths, 42, "Game")["scope"] == "game"
+
+
+@pytest.mark.parametrize("app_id, name", [("7", "G"), (7, 5), (-1, "G"), (True, "G"), (7, "x" * 201)])
+def test_read_calls_reject_bad_input(paths, app_id, name):
+    with pytest.raises(ValueError):
+        service.get_profile(paths, app_id, name)
+    with pytest.raises(ValueError):
+        service.get_scope(paths, app_id, name)
+
+
+def test_get_scope_accepts_the_default_scope_and_an_unnamed_game(paths):
+    assert service.get_scope(paths, None, None)["scope"] == "default"
+    assert service.get_scope(paths, 7, "")["scope"] == "default"
+
+
+@pytest.mark.parametrize("bad", [float("inf"), float("nan"), "3", True])
+def test_save_profile_rejects_non_numeric_multiplier(paths, bad):
+    assert service.save_profile(paths, 7, "G", {"multiplier": bad})["ok"] is False

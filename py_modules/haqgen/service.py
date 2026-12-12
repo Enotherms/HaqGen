@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import math
 import os
 import re
 import shutil
@@ -59,9 +60,24 @@ def _game_name(value) -> str:
     return value
 
 
+def _scope_name(value) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or len(value) > 200:
+        raise ValueError("invalid game name")
+    return value
+
+
+def _finite_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
 def _settings(value) -> dict:
     if not isinstance(value, dict):
         raise ValueError("settings must be an object")
+    for key in ("multiplier", "flow_scale"):
+        if key in value and not _finite_number(value[key]):
+            raise ValueError(f"{key} must be a number")
     if "exe_names" in value and not (
         isinstance(value["exe_names"], list) and all(isinstance(n, str) for n in value["exe_names"])
     ):
@@ -174,6 +190,17 @@ def _base_default() -> Profile:
 
 def _find(cfg: Config, name: str) -> Profile | None:
     return next((p for p in cfg.profiles if p.name == name), None)
+
+
+def _own_profile_name(paths: Paths, app_id: int, game_name: str | None) -> str:
+    """The game's profile name: the one its marker points at (the launcher uses that), else one built from the name."""
+    try:
+        marked = (_games(paths) / f"{int(app_id)}.profile").read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeDecodeError):
+        marked = ""
+    if marked.startswith(f"HaqGen {int(app_id)} "):
+        return marked
+    return profile_name(app_id, game_name or "")
 
 
 def _default_profile(paths: Paths, app_id: int, game_name: str, cfg: Config | None = None) -> Profile:
@@ -343,7 +370,8 @@ def setup(
 
 
 def get_profile(paths: Paths, app_id: int, game_name: str) -> dict:
-    name = profile_name(app_id, game_name)
+    app_id, game_name = _app_id(app_id), _game_name(game_name)
+    name = _own_profile_name(paths, app_id, game_name)
     try:
         cfg = load_config(paths.config_path)
     except ConfigError as exc:
@@ -357,7 +385,7 @@ def get_profile(paths: Paths, app_id: int, game_name: str) -> dict:
 def save_profile(paths: Paths, app_id: int, game_name: str, settings: dict) -> dict:
     try:
         app_id, game_name, settings = _app_id(app_id), _game_name(game_name), _settings(settings)
-        name = profile_name(app_id, game_name)
+        name = _own_profile_name(paths, app_id, game_name)
         cfg = load_config(paths.config_path)
         current = _find(cfg, name)
         profile = _apply_settings(current or _default_profile(paths, app_id, game_name, cfg), settings)
@@ -481,7 +509,7 @@ def delete_profile(paths: Paths, app_id: int, game_name: str) -> dict:
         app_id, game_name = _app_id(app_id), _game_name(game_name)
         if paths.config_path.exists():
             cfg = load_config(paths.config_path)
-            save_config(paths.config_path, remove_profile(cfg, profile_name(app_id, game_name)))
+            save_config(paths.config_path, remove_profile(cfg, _own_profile_name(paths, app_id, game_name)))
         for suffix in MARKER_SUFFIXES:
             _marker(paths, app_id, suffix).unlink(missing_ok=True)
     except (ConfigError, OSError, ValueError) as exc:
@@ -523,6 +551,7 @@ def health_check(paths: Paths) -> dict:
 
 
 def get_scope(paths: Paths, app_id: int | None, game_name: str | None) -> dict:
+    app_id, game_name = _scope_id(app_id), _scope_name(game_name)
     try:
         cfg = load_config(paths.config_path)
     except ConfigError as exc:
@@ -530,8 +559,8 @@ def get_scope(paths: Paths, app_id: int | None, game_name: str | None) -> dict:
     else:
         error = None
     own = None
-    if app_id is not None and game_name:
-        own = _find(cfg, profile_name(app_id, game_name))
+    if app_id is not None:
+        own = _find(cfg, _own_profile_name(paths, app_id, game_name))
     if own is not None:
         scope, profile, marker_id = "game", own, app_id
     else:
