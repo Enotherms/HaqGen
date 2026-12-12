@@ -234,3 +234,23 @@ def test_reads_pacing_mode_and_cleans_old_pacing_key(tmp_path):
     text = p.read_text(encoding="utf-8")
     assert 'pacing_mode = "vsync"' in text and "\npacing =" not in text
     assert needs_upgrade(p) is False
+
+
+@pytest.mark.parametrize("text", ["Game\x7fX", "Tab\there", "Line\nbreak", "Quote \" and \\ slash", "日本語\x00"])
+def test_control_characters_in_names_stay_valid_toml(tmp_path, text):
+    cfg = Config(profiles=[Profile(name=text, active_in=[text])])
+    save_config(tmp_path / "conf.toml", cfg)
+    loaded = load_config(tmp_path / "conf.toml")
+    assert loaded.profiles[0].name == text
+    assert loaded.profiles[0].active_in == [text]
+
+
+def test_save_refuses_text_that_does_not_parse(tmp_path, monkeypatch):
+    import haqgen.config as config
+
+    path = tmp_path / "conf.toml"
+    save_config(path, Config(profiles=[Profile(name="Good")]))
+    monkeypatch.setattr(config, "dump_config", lambda cfg: "name = \"broken\n")
+    with pytest.raises(ConfigError):
+        save_config(path, Config(profiles=[Profile(name="Bad")]))
+    assert load_config(path).profiles[0].name == "Good"

@@ -113,10 +113,14 @@ def load_config(path: Path) -> Config:
     return cfg
 
 
+def _string(s: str) -> str:
+    return json.dumps(s, ensure_ascii=False).replace("\x7f", "\\u007f")
+
+
 def _key(name: str) -> str:
     if name and all(c.isalnum() or c in "_-" for c in name) and name.isascii():
         return name
-    return json.dumps(name, ensure_ascii=False)
+    return _string(name)
 
 
 def _value(v: Any) -> str:
@@ -125,7 +129,7 @@ def _value(v: Any) -> str:
     if isinstance(v, (int, float)):
         return repr(v)
     if isinstance(v, str):
-        return json.dumps(v, ensure_ascii=False)
+        return _string(v)
     if isinstance(v, list):
         return "[" + ", ".join(_value(i) for i in v) + "]"
     if isinstance(v, dict):
@@ -167,6 +171,10 @@ def dump_config(cfg: Config) -> str:
 def save_config(path: Path, cfg: Config) -> None:
     path = Path(path)
     text = dump_config(cfg)
+    try:
+        tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        raise ConfigError(f"Refusing to write an invalid config: {exc}") from exc
     path.parent.mkdir(parents=True, exist_ok=True)
     backup = path.with_name(path.name + ".haqgen.bak")
     if path.exists() and not backup.exists():
