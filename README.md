@@ -18,8 +18,9 @@ HaqGen is a [Decky Loader](https://decky.xyz) plugin built on [lsfg-vk](https://
 - **Controls:** frame generation Off, 2x, 3x or 4x, and Battery, Balanced or Quality presets. Changes are saved automatically.
 - **FPS cap:** limits the game's real frame rate before frame generation, giving steadier output than Steam's limiter.
 - **Advanced settings:** flow scale, the lighter model and Gamescope compatibility, each with a short explanation.
+- **Settings page:** the ⚙ next to HaqGen's title (or **All settings** at the bottom of the panel) opens a full page with the launch option, Flatpak apps, troubleshooting, and reset and remove.
 - **Flatpak support:** enables frame generation for emulators and launchers installed from Discover.
-- **Troubleshooting:** health check using lsfg-vk's validator, debug logging and a log viewer. Configuration repair is under **Reset and remove**.
+- **Troubleshooting:** health check using lsfg-vk's validator, debug logging and a log viewer, on the settings page. Configuration repair is under **Reset and remove**.
 - **Clean removal:** lists every item before deletion and removes only what HaqGen created.
 - **No background activity:** nothing runs during gameplay unless you interact with the panel.
 - **HaqEngine (experimental):** install [HaqEngine](https://github.com/Enotherms/HaqEngine) with one button in the panel's *Engine* row (pinned release, checksum-verified), then pick lsfg-vk or HaqEngine per game. With HaqEngine, each game also gets an automatic multiplier, a status overlay, an FPS cap held by HaqEngine, and a GPU load limit. Updates and removal are in the panel too.
@@ -30,7 +31,7 @@ HaqGen is a [Decky Loader](https://decky.xyz) plugin built on [lsfg-vk](https://
 2. Install [Lossless Scaling](https://store.steampowered.com/app/993090/Lossless_Scaling/) from Steam and switch it to the `lsfg-vk` beta branch: Library › Lossless Scaling › Properties › Betas › `lsfg-vk`.
 3. Install HaqGen: Decky settings › Developer › **Install Plugin From URL**, using the link to `HaqGen-v*.zip` from the [latest release](https://github.com/Enotherms/HaqGen/releases).
 4. Open HaqGen in the Quick Access menu and select **Set up**. Wait until all three checks pass.
-5. Select **Copy launch option** and paste it into each game under Properties › **Launch Options**:
+5. Select **Copy launch option** (in the panel after setup, and always under ⚙ › **Launch option**) and paste it into each game under Properties › **Launch Options**:
 
    ```
    ~/haqgen %command%
@@ -41,9 +42,9 @@ HaqGen is a [Decky Loader](https://decky.xyz) plugin built on [lsfg-vk](https://
 
 ## How it works
 
-- **No game running:** the panel edits the Default profile, or the profile you select. **Create profile** adds a profile for an installed game, based on Default.
+- **No game running:** the panel edits the Default profile, or the profile you select from the **Profile** list. **Create profile** adds a profile for a game you choose, based on Default.
 - **Game running:** the panel follows that game. **Save as profile for …** gives it dedicated settings; **Delete profile** (with confirmation) returns it to Default.
-- **When changes apply:** multipliers and presets apply immediately. Turning frame generation off or on, the FPS cap and Gamescope compatibility apply the next time the game starts; the panel indicates when a restart is needed.
+- **When changes apply:** multipliers and presets apply immediately. Turning frame generation off or on with its switch, the FPS cap and Gamescope compatibility apply the next time the game starts; the panel indicates when a restart is needed.
 
 ## Recommended settings
 
@@ -78,7 +79,7 @@ Keep Steam's frame limit off, or set it to the display refresh rate. Steam's lim
 <details>
 <summary><b>Flatpak apps</b></summary>
 
-Open **Flatpak apps** in the panel and enable an app. On first use, HaqGen installs lsfg-vk's official runtime extension `org.freedesktop.Platform.VulkanLayer.lsfgvk` (24.08 or 25.08, user-level, from Flathub), which may take a minute. It then grants the app read-only access to the lsfg-vk configuration and the Lossless Scaling folder, and sets `LSFGVK_CONFIG` and `LSFGVK_PROFILE`. Flatpak apps follow the Default profile, including Off and Gamescope compatibility. Existing Flatpak permissions are not modified. Set the emulator's graphics backend to Vulkan and restart the app after changing the setting.
+Open ⚙ › **Flatpak apps** and enable an app. On first use, HaqGen installs lsfg-vk's official runtime extension `org.freedesktop.Platform.VulkanLayer.lsfgvk` (24.08 or 25.08, user-level, from Flathub), which may take a minute. It then grants the app read-only access to the lsfg-vk configuration and the Lossless Scaling folder, and sets `LSFGVK_CONFIG` and `LSFGVK_PROFILE`. Flatpak apps follow the Default profile, including Off and Gamescope compatibility. Existing Flatpak permissions are not modified. Set the emulator's graphics backend to Vulkan and restart the app after changing the setting.
 
 </details>
 
@@ -92,9 +93,9 @@ HaqGen does not modify game files and does not read or write game memory. The on
 <details>
 <summary><b>Troubleshooting</b></summary>
 
-- **Health check** (Troubleshooting) runs `lsfg-vk-cli validate` and `healthcheck` and displays the result.
+- **Health check** (⚙ › Troubleshooting) runs `lsfg-vk-cli validate` and `healthcheck` and displays the result.
 - **No effect in game:** confirm the launch option is exactly `~/haqgen %command%`, Gamescope compatibility is on, and Lossless Scaling is on the `lsfg-vk` branch.
-- **Invalid lsfg-vk configuration** (for example after another tool edited it): use **Reset lsfg-vk config** (under **Reset and remove**, or at the top of the panel when the file is invalid). It asks first and keeps a backup.
+- **Invalid lsfg-vk configuration** (for example after another tool edited it): use **Reset lsfg-vk config** (under ⚙ › **Reset and remove**, or at the top of the panel when the file is invalid). It asks first and keeps a backup.
 - **More detail:** enable **Debug log**, restart the game, then open **Show log**. Disable it again for normal use.
 - **Other Vulkan layers** that are always active (for example vkBasalt) can interfere. HaqGen warns when it detects them.
 
@@ -103,7 +104,7 @@ HaqGen does not modify game files and does not read or write game memory. The on
 <details>
 <summary><b>Removing HaqGen</b></summary>
 
-Use **Reset and remove › Remove plugin data**. It lists every item to be deleted and asks for confirmation. It removes HaqGen's files, its lsfg-vk installation, its profiles and its Flatpak changes, and never touches drivers, system files, games or Lossless Scaling. Steam launch options are not edited, so remove `~/haqgen %command%` from your games manually. Then uninstall HaqGen from Decky.
+Use ⚙ › **Reset and remove** › **Remove plugin data**. It lists every item to be deleted and asks for confirmation. It removes HaqGen's files, its lsfg-vk installation, its profiles and its Flatpak changes, and never touches drivers, system files, games or Lossless Scaling. Steam launch options are not edited, so remove `~/haqgen %command%` from your games manually. Then uninstall HaqGen from Decky.
 
 </details>
 
