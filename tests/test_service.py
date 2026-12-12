@@ -1133,3 +1133,11 @@ def test_get_scope_accepts_the_default_scope_and_an_unnamed_game(paths):
 @pytest.mark.parametrize("bad", [float("inf"), float("nan"), "3", True])
 def test_save_profile_rejects_non_numeric_multiplier(paths, bad):
     assert service.save_profile(paths, 7, "G", {"multiplier": bad})["ok"] is False
+
+
+def test_reset_of_a_clean_config_says_so(paths, tmp_path):
+    add_dll(tmp_path)
+    first = service.reset_lsfg_config(paths)
+    assert first["ok"] is True and first.get("unchanged") is False
+    again = service.reset_lsfg_config(paths)
+    assert again["ok"] is True and again["backup"] is None and again["unchanged"] is True

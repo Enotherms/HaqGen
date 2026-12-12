@@ -655,7 +655,8 @@ def reset_lsfg_config(paths: Paths) -> dict:
     try:
         dll = find_dll(paths.steam_roots)
         cfg = Config(dll=str(dll) if dll else None, profiles=[_base_default()])
-        if paths.config_path.exists() and paths.config_path.read_text(encoding="utf-8") != dump_config(cfg):
+        unchanged = paths.config_path.exists() and paths.config_path.read_text(encoding="utf-8") == dump_config(cfg)
+        if paths.config_path.exists() and not unchanged:
             backup = _free_backup_path(paths.config_path)
             shutil.copy2(paths.config_path, backup)
             old = sorted(paths.config_path.parent.glob("conf.toml.haqgen-backup-*"))
@@ -665,7 +666,7 @@ def reset_lsfg_config(paths: Paths) -> dict:
         _clear_markers(paths)
     except (OSError, ValueError, ConfigError) as exc:
         return _fail(str(exc))
-    return {"ok": True, "backup": str(backup) if backup else None}
+    return {"ok": True, "backup": str(backup) if backup else None, "unchanged": unchanged}
 
 
 def _read_fps_cap(path: Path) -> int:

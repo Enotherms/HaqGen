@@ -18,6 +18,8 @@ function HealthModal({ ok, summary, details, closeModal }: { ok: boolean; summar
   );
 }
 
+const RESET_COOLDOWN_MS = 2000;
+
 export function ResetConfigButton({ onDone }: { onDone: () => void }) {
   const info = useInfo(S.resetConfigInfo);
   const [resetting, setResetting] = useState(false);
@@ -29,9 +31,10 @@ export function ResetConfigButton({ onDone }: { onDone: () => void }) {
           setResetting(true);
           try {
             const r = await resetLsfgConfig();
-            toaster.toast({ title: S.title, body: r.ok ? S.resetConfigDone(r.backup) : describeError(r.error) });
+            const body = !r.ok ? describeError(r.error) : r.unchanged ? S.resetConfigClean : S.resetConfigDone(r.backup);
+            toaster.toast({ title: S.title, body });
           } finally {
-            setResetting(false);
+            setTimeout(() => setResetting(false), RESET_COOLDOWN_MS);
           }
           onDone();
         }}

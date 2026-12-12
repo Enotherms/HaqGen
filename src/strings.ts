@@ -109,6 +109,7 @@ export const S = {
   resetConfigInfo: "Backup kept. Removes other tools' profiles.",
   resetConfigDone: (backup: string | null | undefined) =>
     backup ? `lsfg-vk config reset. Backup: ${backup}` : "lsfg-vk config created.",
+  resetConfigClean: "lsfg-vk config is already clean.",
   removeData: "Remove plugin data",
   removeInfo: "Asks first. Restart running games.",
   noRestart: "No restart needed.",
