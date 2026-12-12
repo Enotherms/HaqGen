@@ -2,8 +2,7 @@ import { ConfirmModal, Navigation, showModal, SidebarNavigation } from "@decky/u
 import { toaster } from "@decky/api";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { FaBoxOpen, FaInfoCircle, FaStethoscope, FaTerminal, FaTrashAlt } from "react-icons/fa";
-import { getState, launchOption, readLog, resetDefaults, setDebugLog, State } from "../api";
-import { copyText } from "../clipboard";
+import { getState, readLog, resetDefaults, setDebugLog, State } from "../api";
 import { describeError, footerLine } from "../logic";
 import { S } from "../strings";
 import { notifyChanged } from "./events";
@@ -58,11 +57,6 @@ export function SettingsPage() {
   }, [load]);
   const haqengine = useHaqEngine(changed);
 
-  const onCopy = async () => {
-    const text = await launchOption();
-    toast((await copyText(text)) ? S.copied : S.copyFailed(text));
-  };
-
   const onShowLog = async () => {
     const text = await readLog(200);
     showModal(
@@ -86,7 +80,7 @@ export function SettingsPage() {
   };
 
   const pages = [
-    { title: S.launchTitle, icon: <FaTerminal />, content: <LaunchSection onCopy={onCopy} /> },
+    { title: S.launchTitle, icon: <FaTerminal />, content: <LaunchSection /> },
     { title: S.flatpak, icon: <FaBoxOpen />, content: <FlatpakSection /> },
     {
       title: S.troubleshooting,

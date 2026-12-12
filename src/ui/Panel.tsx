@@ -39,6 +39,7 @@ import { InfoContext } from "./info";
 import { ResetConfigButton } from "./MoreSection";
 import { onChanged } from "./events";
 import { openSettings } from "./SettingsPage";
+import { launchCopied, LaunchSection } from "./LaunchSection";
 import { useHaqEngine } from "./useHaqEngine";
 import { NowPlaying } from "./NowPlaying";
 import { loadValue, saveValue } from "./persist";
@@ -95,6 +96,7 @@ export function Panel() {
   const [restartFor, setRestartFor] = useState<number | null>(null);
   const [showInfo, setShowInfo] = useState(() => loadValue(KEY_INFO) === "1");
   const [showAdvanced, setShowAdvanced] = useState(() => loadValue(KEY_ADVANCED) === "1");
+  const [showLaunch] = useState(() => !launchCopied());
   const mounted = useRef(true);
   const loaded = useRef<ScopeResult | null>(null);
 
@@ -373,6 +375,7 @@ export function Panel() {
         </PanelSection>
       )}
       <PanelSection title={S.sectionSettings}>
+        {showLaunch && <LaunchSection />}
         <CollapseRow label={S.advanced} open={showAdvanced} onToggle={() => setShowAdvanced((v) => !v)} />
         {showAdvanced && scope && (
           <Advanced profile={scope.profile} onChange={onChange} gamescope={scope.gamescope_compat} onGamescope={onGamescope} />
