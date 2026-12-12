@@ -9,13 +9,14 @@ import {
   LOAD_CAPS,
   loadCapLabel,
   multiplierToPosition,
+  MULTIPLIERS,
+  engineMultiplier,
   PRESET_LABELS,
   PRESET_ORDER,
   scopeLine,
   scopeTitle,
   engineRowKind,
   showHaqEngineOptions,
-  SLIDER_LABELS,
   summaryLine,
 } from "../logic";
 import { S } from "../strings";
@@ -44,6 +45,7 @@ export function NowPlaying(props: Props) {
   const p = scope.profile;
   const info = {
     frameGen: useInfo(S.frameGenInfo),
+    toggle: useInfo(S.frameGenToggleInfo),
     preset: useInfo(S.presetInfo),
     fpsCap: useInfo(S.fpsCapInfo),
     engine: useInfo(S.engineInfo),
@@ -75,19 +77,29 @@ export function NowPlaying(props: Props) {
         </>
       )}
       <PanelSectionRow>
-        <SliderField
-          label={S.multiplier}
-          description={info.frameGen}
-          value={multiplierToPosition(scope.enabled, p.multiplier)}
-          min={0}
-          max={3}
-          step={1}
-          notchCount={4}
-          notchTicksVisible
-          notchLabels={SLIDER_LABELS.map((label, i) => ({ notchIndex: i, label }))}
-          onChange={onMultiplier}
+        <ToggleField
+          label={S.frameGenToggle}
+          description={info.toggle}
+          checked={scope.enabled}
+          onChange={(on) => onMultiplier(on ? multiplierToPosition(true, p.multiplier) : 0)}
         />
       </PanelSectionRow>
+      {scope.enabled && (
+        <PanelSectionRow>
+          <SliderField
+            label={S.multiplier}
+            description={info.frameGen}
+            value={engineMultiplier(p.multiplier)}
+            min={MULTIPLIERS[0]}
+            max={MULTIPLIERS[MULTIPLIERS.length - 1]}
+            step={1}
+            notchCount={MULTIPLIERS.length}
+            notchTicksVisible
+            notchLabels={MULTIPLIERS.map((m, i) => ({ notchIndex: i, label: `${m}x` }))}
+            onChange={(m) => onMultiplier(multiplierToPosition(true, m))}
+          />
+        </PanelSectionRow>
+      )}
       {scope.enabled && (
         <SegmentedChoice
           label={S.preset}

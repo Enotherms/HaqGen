@@ -113,7 +113,8 @@ export function restartBanner(gameName: string): string {
   return `Restart ${gameName} to apply your changes.`;
 }
 
-export const SLIDER_LABELS = ["Off", "2x", "3x", "4x"] as const;
+/** Multipliers the slider offers once frame generation is on. */
+export const MULTIPLIERS = [2, 3, 4] as const;
 
 export function multiplierToPosition(exists: boolean, multiplier: number): number {
   if (!exists) return 0;

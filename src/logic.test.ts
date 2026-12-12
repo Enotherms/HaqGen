@@ -108,11 +108,12 @@ describe("restartBanner / PRESET_ORDER", () => {
   });
 });
 
-import { multiplierToPosition, positionToMultiplier, SLIDER_LABELS } from "./logic";
+import { MULTIPLIERS, multiplierToPosition, positionToMultiplier } from "./logic";
 
 describe("multiplier slider", () => {
   it("maps Off and 2x-4x to positions", () => {
-    expect(SLIDER_LABELS).toEqual(["Off", "2x", "3x", "4x"]);
+    expect(MULTIPLIERS).toEqual([2, 3, 4]);
+    for (const m of MULTIPLIERS) expect(positionToMultiplier(multiplierToPosition(true, m))).toBe(m);
     expect(multiplierToPosition(false, 3)).toBe(0);
     expect(multiplierToPosition(true, 2)).toBe(1);
     expect(multiplierToPosition(true, 4)).toBe(3);
