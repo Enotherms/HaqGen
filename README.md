@@ -6,7 +6,7 @@ Lossless Scaling frame generation for the Steam Deck, installed and managed from
 
 HaqGen is a [Decky Loader](https://decky.xyz) plugin built on [lsfg-vk](https://lsfg-vk.dev), the Linux implementation of Lossless Scaling's frame generation. It handles installation and configuration, provides a single launch option for all games, and offers simple controls while keeping the technical settings available.
 
-<img src="assets/screenshot-main.png" width="260" alt="HaqGen frame generation controls for the running game: profile and multiplier"> <img src="assets/screenshot-engine.png" width="260" alt="HaqGen engine choice, HaqEngine options and FPS cap"> <img src="assets/screenshot-advanced.png" width="260" alt="HaqGen advanced settings with short descriptions">
+<img src="assets/screenshot-main.png" width="260" alt="HaqGen frame generation controls for the running game: on/off switch and multiplier, with the settings button in the title"> <img src="assets/screenshot-engine.png" width="260" alt="HaqGen engine choice, HaqEngine options and FPS cap"> <img src="assets/screenshot-advanced.png" width="260" alt="HaqGen advanced settings with short descriptions">
 
 **Status:** early release (v0.1), tested on a Steam Deck OLED. Bug reports and feedback are welcome in [Issues](https://github.com/Enotherms/HaqGen/issues).
 
