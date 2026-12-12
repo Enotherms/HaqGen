@@ -166,7 +166,6 @@ export function Footer({ text, linkLabel, onLink }: { text: string; linkLabel: s
         <span style={{ fontSize: 12, color: C.hint }}>{text}</span>
         <DialogButton
           onClick={onLink}
-          className="haqgen-quiet"
           style={{ display: "flex", alignItems: "center", gap: 6, width: "auto", minWidth: 0, height: 40, minHeight: 40, padding: "0 12px", fontSize: 13, borderRadius: 4 }}
         >
           <FaGithub aria-hidden="true" />
@@ -186,8 +185,6 @@ const CSS = `
 .haqgen-seg-active.gpfocus { background: ${C.accentFocus} !important; color: ${C.onAccentFocus} !important; }
 .haqgen-info-on { background: ${C.accent} !important; color: ${C.onAccent} !important; }
 .haqgen-info-on.gpfocus { background: ${C.accentFocus} !important; color: ${C.onAccentFocus} !important; }
-.haqgen-quiet { background: ${C.surface} !important; color: ${C.text} !important; }
-.haqgen-quiet.gpfocus, .haqgen-quiet:hover { background: ${C.accentFocus} !important; color: ${C.onAccentFocus} !important; }
 .haqgen-collapse-danger { color: ${C.danger} !important; }
 .haqgen-collapse-danger.gpfocus { background: ${C.danger} !important; color: ${C.onDanger} !important; }
 `;
