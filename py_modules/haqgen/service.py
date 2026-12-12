@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from .config import Config, ConfigError, Profile, load_config, needs_upgrade, save_config
+from .config import Config, ConfigError, Profile, dump_config, load_config, needs_upgrade, save_config
 from .fsutil import atomic_write
 from . import flatpak as fp
 from . import haqengine as he
@@ -610,21 +610,31 @@ def set_gamescope_compat(paths: Paths, app_id: int | None, on: bool, run=None) -
     return {"ok": True}
 
 
+def _free_backup_path(config_path: Path) -> Path:
+    stem = f"conf.toml.haqgen-backup-{time.strftime('%Y%m%d-%H%M%S')}"
+    candidate = config_path.with_name(stem)
+    n = 1
+    while candidate.exists():
+        candidate = config_path.with_name(f"{stem}-{n}")
+        n += 1
+    return candidate
+
+
 def reset_lsfg_config(paths: Paths) -> dict:
     """Saves a copy of lsfg-vk's config, then writes a clean, valid one with the Default profile."""
     backup = None
     try:
-        if paths.config_path.exists():
-            backup = paths.config_path.with_name(f"conf.toml.haqgen-backup-{time.strftime('%Y%m%d-%H%M%S')}")
+        dll = find_dll(paths.steam_roots)
+        cfg = Config(dll=str(dll) if dll else None, profiles=[_base_default()])
+        if paths.config_path.exists() and paths.config_path.read_text(encoding="utf-8") != dump_config(cfg):
+            backup = _free_backup_path(paths.config_path)
             shutil.copy2(paths.config_path, backup)
             old = sorted(paths.config_path.parent.glob("conf.toml.haqgen-backup-*"))
             for stale in old[:-KEEP_BACKUPS]:
                 stale.unlink(missing_ok=True)
-        dll = find_dll(paths.steam_roots)
-        cfg = Config(dll=str(dll) if dll else None, profiles=[_base_default()])
         save_config(paths.config_path, cfg)
         _clear_markers(paths)
-    except OSError as exc:
+    except (OSError, ValueError, ConfigError) as exc:
         return _fail(str(exc))
     return {"ok": True, "backup": str(backup) if backup else None}
 

@@ -608,7 +608,6 @@ def test_reset_lsfg_config_backs_up_and_writes_clean_config(paths, tmp_path):
     dll = add_dll(tmp_path)
     paths.config_path.parent.mkdir(parents=True)
     paths.config_path.write_text("version = 2\n[profile]\nname = 'broken'\n", encoding="utf-8")
-    service.save_profile
     r = service.reset_lsfg_config(paths)
     assert r["ok"] is True
     backup = Path(r["backup"])
@@ -1065,3 +1064,26 @@ def test_delete_profile_removes_haqengine_options(paths):
     service.set_haqengine_option(paths, 7, "load_cap", 90)
     service.delete_profile(paths, 7, "G")
     assert not any(games_dir(paths).glob("7.hq-*"))
+
+
+def test_repeated_reset_keeps_the_original_backup(paths, tmp_path):
+    add_dll(tmp_path)
+    paths.config_path.parent.mkdir(parents=True)
+    original = "version = 2\n[global]\nallow_fp16 = false\n# mine\n"
+    paths.config_path.write_text(original, encoding="utf-8")
+    for _ in range(5):
+        assert service.reset_lsfg_config(paths)["ok"] is True
+    backups = sorted(paths.config_path.parent.glob("conf.toml.haqgen-backup-*"))
+    assert [b.read_text(encoding="utf-8") for b in backups] == [original]
+
+
+def test_two_resets_in_the_same_second_keep_both_backups(paths, tmp_path, monkeypatch):
+    add_dll(tmp_path)
+    paths.config_path.parent.mkdir(parents=True)
+    monkeypatch.setattr(service.time, "strftime", lambda fmt, *a: "20261212-120000")
+    paths.config_path.write_text("version = 2\n# first\n", encoding="utf-8")
+    service.reset_lsfg_config(paths)
+    paths.config_path.write_text("version = 2\n# second\n", encoding="utf-8")
+    service.reset_lsfg_config(paths)
+    texts = {b.read_text(encoding="utf-8") for b in paths.config_path.parent.glob("conf.toml.haqgen-backup-*")}
+    assert texts == {"version = 2\n# first\n", "version = 2\n# second\n"}

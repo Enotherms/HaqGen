@@ -20,12 +20,19 @@ function HealthModal({ ok, summary, details, closeModal }: { ok: boolean; summar
 
 export function ResetConfigButton({ onDone }: { onDone: () => void }) {
   const info = useInfo(S.resetConfigInfo);
+  const [resetting, setResetting] = useState(false);
   return (
     <>
       <PlainButton
+        disabled={resetting}
         onClick={async () => {
-          const r = await resetLsfgConfig();
-          toaster.toast({ title: S.title, body: r.ok ? S.resetConfigDone(r.backup) : describeError(r.error) });
+          setResetting(true);
+          try {
+            const r = await resetLsfgConfig();
+            toaster.toast({ title: S.title, body: r.ok ? S.resetConfigDone(r.backup) : describeError(r.error) });
+          } finally {
+            setResetting(false);
+          }
           onDone();
         }}
       >
