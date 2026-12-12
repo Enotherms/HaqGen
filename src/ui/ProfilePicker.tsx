@@ -1,6 +1,4 @@
-import { ButtonItem, Field, PanelSectionRow } from "@decky/ui";
-import { useState } from "react";
-import { FaCheck, FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { DropdownItem, Field, PanelSectionRow } from "@decky/ui";
 import { ProfileEntry } from "../api";
 import { S } from "../strings";
 
@@ -11,8 +9,10 @@ interface Props {
   onSelect: (entry: ProfileEntry) => void;
 }
 
+const DEFAULT_KEY = -1;
+const key = (appId: number | null) => appId ?? DEFAULT_KEY;
+
 export function ProfilePicker({ profiles, selected, locked, onSelect }: Props) {
-  const [open, setOpen] = useState(false);
   if (locked) {
     return (
       <PanelSectionRow>
@@ -24,31 +24,19 @@ export function ProfilePicker({ profiles, selected, locked, onSelect }: Props) {
   }
   const current = profiles.find((p) => p.app_id === selected) ?? profiles[0];
   return (
-    <>
-      <PanelSectionRow>
-        <ButtonItem layout="below" label={S.profile} bottomSeparator={open ? "none" : "standard"} onClick={() => setOpen((v) => !v)}>
-          <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{current?.label ?? "Default"}</span>
-            {open ? <FaChevronUp aria-hidden /> : <FaChevronDown aria-hidden />}
-          </span>
-        </ButtonItem>
-      </PanelSectionRow>
-      {open &&
-        profiles.map((p) => (
-          <PanelSectionRow key={p.app_id ?? "default"}>
-            <Field
-              label={p.label}
-              icon={p.app_id === (current?.app_id ?? null) ? <FaCheck aria-hidden /> : undefined}
-              focusable
-              highlightOnFocus
-              bottomSeparator="none"
-              onActivate={() => {
-                onSelect(p);
-                setOpen(false);
-              }}
-            />
-          </PanelSectionRow>
-        ))}
-    </>
+    <PanelSectionRow>
+      <DropdownItem
+        label={S.profile}
+        menuLabel={S.profile}
+        layout="below"
+        bottomSeparator="none"
+        rgOptions={profiles.map((p) => ({ data: key(p.app_id), label: p.label }))}
+        selectedOption={key(current?.app_id ?? null)}
+        onChange={(option) => {
+          const entry = profiles.find((p) => key(p.app_id) === option.data);
+          if (entry) onSelect(entry);
+        }}
+      />
+    </PanelSectionRow>
   );
 }
