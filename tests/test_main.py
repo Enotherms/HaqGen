@@ -192,10 +192,10 @@ def test_flatpak_methods_exist(plugin_module):
 
 def test_main_pins_the_haqengine_release(plugin_module):
     import re
-    assert plugin_module.HAQENGINE_VERSION == "0.2.3"
-    assert plugin_module.HAQENGINE_SHA256 == "b7d0b0edeb2f5da90eb457a49186dd765e53c3082894038985039228951f49fa"
+    assert plugin_module.HAQENGINE_VERSION == "0.2.4"
+    assert plugin_module.HAQENGINE_SHA256 == "b2c5e922c82e871415df846a4fb5fcdbda33a55ec3e31d31fed6ab62df551c8a"
     assert plugin_module.HAQENGINE_URL == (
-        "https://github.com/Enotherms/HaqEngine/releases/download/v0.2.3/haqengine-0.2.3-x86_64-linux.tar.gz"
+        "https://github.com/Enotherms/HaqEngine/releases/download/v0.2.4/haqengine-0.2.4-x86_64-linux.tar.gz"
     )
     assert re.fullmatch(r"[0-9a-f]{64}", plugin_module.HAQENGINE_SHA256)
 
