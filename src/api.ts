@@ -94,6 +94,13 @@ export interface HaqEngineOptions {
 
 export type HaqEngineOption = keyof HaqEngineOptions;
 
+export interface Launched {
+  engine: "lsfg" | "haqengine" | "off";
+  fps_cap: number;
+  gamescope_compat: boolean;
+}
+
+export const launchedWith = callable<[number], Launched | null>("launched_with");
 export const getScope = callable<[number | null, string | null], ScopeResult>("get_scope");
 export const saveDefault = callable<[Settings], Result>("save_default");
 export const setFpsCap = callable<[number | null, number], Result>("set_fps_cap");

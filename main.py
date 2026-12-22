@@ -118,6 +118,9 @@ class Plugin:
     async def set_enabled(self, app_id, enabled: bool) -> dict:
         return await _call(service.set_enabled, _paths(), app_id, enabled)
 
+    async def launched_with(self, app_id) -> dict | None:
+        return await _read(service.launched_with, app_id)
+
     async def flatpak_state(self) -> dict:
         return await _read(service.flatpak_state, _paths())
 

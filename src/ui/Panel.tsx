@@ -6,6 +6,8 @@ import {
   getScope,
   getState,
   HaqEngineOption,
+  Launched,
+  launchedWith,
   listGames,
   listProfiles,
   ProfileEntry,
@@ -32,6 +34,7 @@ import {
   positionToMultiplier,
   engineMultiplier,
   restartBanner,
+  restartPending,
 } from "../logic";
 import { S } from "../strings";
 import { Advanced } from "./Advanced";
@@ -94,6 +97,7 @@ export function Panel() {
   );
   const [message, setMessage] = useState<string | null>(null);
   const [restartFor, setRestartFor] = useState<number | null>(null);
+  const [launched, setLaunched] = useState<Launched | null>(null);
   const [showInfo, setShowInfo] = useState(() => loadValue(KEY_INFO) === "1");
   const [showAdvanced, setShowAdvanced] = useState(() => loadValue(KEY_ADVANCED) === "1");
   const [showLaunch] = useState(() => !launchCopied());
@@ -107,7 +111,6 @@ export function Panel() {
     };
   }, []);
   useEffect(() => saveValue(KEY_INFO, showInfo ? "1" : "0"), [showInfo]);
-  useEffect(() => saveValue(KEY_PICKED, picked ? JSON.stringify(picked) : null), [picked]);
   useEffect(() => saveValue(KEY_ADVANCED, showAdvanced ? "1" : "0"), [showAdvanced]);
 
   const refresh = useCallback(async () => {
@@ -126,18 +129,31 @@ export function Panel() {
       loaded.current = r;
       writeCache({ profile: { appId: appId ?? DEFAULT_KEY, value: r } });
       if (mounted.current) setScope(r);
+      const l = isRunning && appId !== null ? await launchedWith(appId) : null;
+      if (mounted.current) setLaunched(l);
     } catch (e) {
       if (mounted.current) setMessage(describeError(e));
     }
-  }, [appId, gameName]);
+  }, [appId, gameName, isRunning]);
   const haqengine = useHaqEngine(loadScope);
+
+  /** Saved right away: choosing from a dropdown closes the Quick Access menu, so the panel may already be gone. */
+  const pick = useCallback((entry: ProfileEntry | null) => {
+    const next = entry && entry.app_id !== null ? entry : null;
+    saveValue(KEY_PICKED, next ? JSON.stringify(next) : null);
+    setPicked(next);
+  }, []);
 
   const loadProfiles = useCallback(async () => {
     try {
       const list = await listProfiles();
       if (!mounted.current) return;
       setProfiles(list);
-      setPicked((cur) => (cur && cur.app_id !== null && !list.some((p) => p.app_id === cur.app_id) ? null : cur));
+      setPicked((cur) => {
+        if (!cur || cur.app_id === null || list.some((p) => p.app_id === cur.app_id)) return cur;
+        saveValue(KEY_PICKED, null);
+        return null;
+      });
     } catch {
     }
   }, []);
@@ -235,14 +251,14 @@ export function Panel() {
 
   const onCreate = async (g: { app_id: number; name: string }) => {
     const r = await saveProfile(g.app_id, g.name, {});
-    if (!mounted.current) return;
     if (!r.ok) {
-      setMessage(describeError(r.error));
+      if (mounted.current) setMessage(describeError(r.error));
+      else toast(describeError(r.error));
       return;
     }
+    pick({ app_id: g.app_id, game: g.name, label: g.name });
     toast(S.created(g.name));
-    await loadProfiles();
-    setPicked({ app_id: g.app_id, game: g.name, label: g.name });
+    if (mounted.current) await loadProfiles();
   };
 
   const onUseDefault = async () => {
@@ -250,7 +266,7 @@ export function Panel() {
     const r = await deleteProfile(appId, gameName);
     if (!r.ok) setMessage(describeError(r.error));
     needsRestart();
-    if (!isRunning) setPicked(null);
+    if (!isRunning) pick(null);
     await loadScope();
     await loadProfiles();
   };
@@ -324,7 +340,8 @@ export function Panel() {
       </>
     );
   }
-  const banner = restartFor !== null && restartFor === appId && gameName ? restartBanner(gameName) : null;
+  const pending = (restartFor !== null && restartFor === appId) || (isRunning && scope !== null && restartPending(scope, launched));
+  const banner = pending && gameName ? restartBanner(gameName) : null;
 
   const reloadAll = async () => {
     setMessage(null);
@@ -359,7 +376,7 @@ export function Panel() {
                 profiles={profiles}
                 selected={picked?.app_id ?? null}
                 locked={null}
-                onSelect={(entry) => setPicked(entry.app_id === null ? null : entry)}
+                onSelect={pick}
               />
             }
             create={<CreateProfile games={creatableGames(games, profiles)} onCreate={onCreate} />}

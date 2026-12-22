@@ -63,7 +63,7 @@ describe("PRESET_LABELS", () => {
 
 
 
-import { frameLimitTip, PRESET_ORDER, RESTART, restartBanner, summaryLine } from "./logic";
+import { frameLimitTip, PRESET_ORDER, RESTART, restartBanner, restartPending, summaryLine } from "./logic";
 
 describe("RESTART notes", () => {
   it("uses the fixed wording", () => {
@@ -357,5 +357,27 @@ describe("load cap choices", () => {
     expect([...LOAD_CAPS]).toEqual([0, 80, 85, 90, 95]);
     expect(loadCapLabel(0)).toBe("Off");
     expect(loadCapLabel(90)).toBe("90%");
+  });
+});
+
+describe("restartPending", () => {
+  const scope = { enabled: true, engine: "haqengine" as const, fps_cap: 30, gamescope_compat: true };
+  const same = { engine: "haqengine" as const, fps_cap: 30, gamescope_compat: true };
+  it("is false when the game is not known to the launcher", () => {
+    expect(restartPending(scope, null)).toBe(false);
+  });
+  it("is false when the game runs with the saved settings", () => {
+    expect(restartPending(scope, same)).toBe(false);
+  });
+  it("is true when frame generation was turned off after launch", () => {
+    expect(restartPending({ ...scope, enabled: false }, same)).toBe(true);
+  });
+  it("is true for a changed engine or FPS cap", () => {
+    expect(restartPending({ ...scope, engine: "lsfg" }, same)).toBe(true);
+    expect(restartPending({ ...scope, fps_cap: 40 }, same)).toBe(true);
+  });
+  it("ignores Gamescope compatibility while frame generation is off", () => {
+    expect(restartPending({ ...scope, enabled: false, gamescope_compat: false }, { ...same, engine: "off", gamescope_compat: false })).toBe(false);
+    expect(restartPending(scope, { ...same, gamescope_compat: false })).toBe(true);
   });
 });

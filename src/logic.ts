@@ -1,3 +1,5 @@
+import type { Launched, ScopeResult } from "./api";
+
 export const PRESET_LABELS: Record<string, string> = {
   battery: "Battery",
   balanced: "Balanced",
@@ -107,6 +109,18 @@ export function summaryLine(p: {
   const preset = p.preset ? PRESET_LABELS[p.preset] ?? p.preset : "Custom";
   const model = p.performance_mode ? "Performance model" : "Standard model";
   return `${p.multiplier}x · ${preset} · ${model}`;
+}
+
+/** True when the running game was started with settings that differ from the saved ones. */
+export function restartPending(
+  scope: Pick<ScopeResult, "enabled" | "engine" | "fps_cap" | "gamescope_compat">,
+  launched: Launched | null
+): boolean {
+  if (!launched) return false;
+  const engine = scope.enabled ? scope.engine : "off";
+  if (launched.engine !== engine) return true;
+  if (launched.fps_cap !== (scope.fps_cap ?? 0)) return true;
+  return engine !== "off" && launched.gamescope_compat !== scope.gamescope_compat;
 }
 
 export function restartBanner(gameName: string): string {

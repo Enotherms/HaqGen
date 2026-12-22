@@ -18,6 +18,7 @@ from .config import Config, ConfigError, Profile, dump_config, load_config, need
 from .fsutil import atomic_write
 from . import flatpak as fp
 from . import haqengine as he
+from . import live
 from .install import allowed_roots, install_lsfg_vk, lsfg_present
 from .lsfg_cli import healthcheck, validate_config
 from .locate import (
@@ -515,6 +516,14 @@ def delete_profile(paths: Paths, app_id: int, game_name: str) -> dict:
     except (ConfigError, OSError, ValueError) as exc:
         return _fail(str(exc))
     return {"ok": True}
+
+
+def launched_with(app_id, proc: Path = Path("/proc")) -> dict | None:
+    """The restart-bound settings the running game was started with; None when unknown."""
+    try:
+        return live.launched_with(_app_id(app_id), proc)
+    except ValueError:
+        return None
 
 
 def list_games(paths: Paths) -> list[dict]:
