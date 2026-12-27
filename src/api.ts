@@ -90,6 +90,7 @@ export interface HaqEngineOptions {
   overlay: boolean;
   engine_cap: boolean;
   extra_image: boolean;
+  low_latency: boolean;
   load_cap: number;
 }
 

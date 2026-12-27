@@ -40,7 +40,7 @@ from .presets import (
 )
 
 PROFILE_PREFIX = "HaqGen "
-MARKER_SUFFIXES = ("profile", "off", "gamescope-wsi", "fpscap", "haqengine", "hq-auto", "hq-overlay", "hq-enginecap", "hq-extraimage", "hq-loadcap")
+MARKER_SUFFIXES = ("profile", "off", "gamescope-wsi", "fpscap", "haqengine", "hq-auto", "hq-overlay", "hq-enginecap", "hq-extraimage", "hq-lowlatency", "hq-loadcap")
 MAX_DOWNLOAD = 64 * 1024 * 1024
 KEEP_BACKUPS = 3
 
@@ -86,7 +86,7 @@ def _settings(value) -> dict:
     return value
 FPS_CAP_RANGE = (10, 240)
 HAQENGINE_MULTIPLIERS = (2, 3, 4)
-HAQENGINE_FLAGS = {"auto": "hq-auto", "overlay": "hq-overlay", "engine_cap": "hq-enginecap", "extra_image": "hq-extraimage"}
+HAQENGINE_FLAGS = {"auto": "hq-auto", "overlay": "hq-overlay", "engine_cap": "hq-enginecap", "extra_image": "hq-extraimage", "low_latency": "hq-lowlatency"}
 HAQENGINE_LOAD_CAPS = (80, 85, 90, 95)
 
 
@@ -729,7 +729,8 @@ def _read_haqengine_options(paths: Paths, marker_id: int | None) -> dict:
 def set_haqengine_option(paths: Paths, app_id: int | None, name, value) -> dict:
     """HaqEngine settings the launcher passes on while this scope runs HaqEngine: "auto"
     (automatic multiplier), "overlay" (status overlay), "engine_cap" (the FPS cap held by HaqEngine
-    instead of DXVK/vkd3d), "extra_image" (one more swapchain image at 2x) as booleans, and "load_cap" (GPU busy target, 0 for off)."""
+    instead of DXVK/vkd3d), "extra_image" (one more swapchain image at 2x), "low_latency" (wait after showing a frame,
+    with the engine cap) as booleans, and "load_cap" (GPU busy target, 0 for off)."""
     if name in HAQENGINE_FLAGS:
         if not isinstance(value, bool):
             return _fail(f"{name} must be on or off")

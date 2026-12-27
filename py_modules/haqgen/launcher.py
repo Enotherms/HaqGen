@@ -49,7 +49,7 @@ case "$haq" in
     export DISABLE_LSFGVK=1
     export HAQENGINE=1
     export HAQENGINE_MULTIPLIER="$haq"
-    if [ -e "$dir/$scope.hq-auto" ]; then
+    if [ "$haq" != 2 ] && [ -e "$dir/$scope.hq-auto" ]; then
       export HAQENGINE_CADENCE=auto
     fi
     if [ -e "$dir/$scope.hq-overlay" ]; then
@@ -82,6 +82,9 @@ case "$cap" in
   *)
     if [ -n "$engine_cap" ]; then
       export HAQENGINE_CAP="$cap"
+      if [ -e "$dir/$scope.hq-lowlatency" ]; then
+        export HAQENGINE_LOW_LATENCY=1
+      fi
       exec "$@"
     fi
     export VKD3D_FRAME_RATE="$cap"

@@ -35,6 +35,7 @@ import {
   engineMultiplier,
   restartBanner,
   restartPending,
+  showHaqEngineOptions,
 } from "../logic";
 import { S } from "../strings";
 import { Advanced } from "./Advanced";
@@ -216,7 +217,10 @@ export function Panel() {
       const wasOn = loaded.current?.enabled ?? true;
       const r = await setEnabled(target, multiplier !== null);
       if (multiplier !== null) await saveActive({ multiplier });
-      if (multiplier !== null && loaded.current?.engine === "haqengine") await setEngine(target, "haqengine", engineMultiplier(multiplier));
+      if (multiplier !== null && loaded.current?.engine === "haqengine") {
+        await setEngine(target, "haqengine", engineMultiplier(multiplier));
+        needsRestart();
+      }
       if (!mounted.current) return;
       if (!r.ok) setMessage(describeError(r.error));
       if (wasOn !== (multiplier !== null)) needsRestart();
@@ -395,7 +399,7 @@ export function Panel() {
         {showLaunch && <LaunchSection />}
         <CollapseRow label={S.advanced} open={showAdvanced} onToggle={() => setShowAdvanced((v) => !v)} />
         {showAdvanced && scope && (
-          <Advanced profile={scope.profile} onChange={onChange} gamescope={scope.gamescope_compat} onGamescope={onGamescope} />
+          <Advanced profile={scope.profile} onChange={onChange} gamescope={scope.gamescope_compat} onGamescope={onGamescope} haqengine={showHaqEngineOptions(scope)} />
         )}
         <PlainButton onClick={openSettings}>{S.allSettings}</PlainButton>
         <Hint>{S.allSettingsInfo}</Hint>

@@ -4,7 +4,13 @@ import { HaqEngineOption, ScopeResult, Settings } from "../api";
 import { HaqEngineControl } from "./useHaqEngine";
 import {
   FPS_CAPS,
+  capWarning,
+  engineCapRule,
   frameLimitTip,
+  lowLatencyRule,
+  scopeSummary,
+  showAutoMultiplier,
+  supportsLowLatency,
   haqengineAction,
   LOAD_CAPS,
   loadCapLabel,
@@ -18,7 +24,6 @@ import {
   engineRowKind,
   showExtraImage,
   showHaqEngineOptions,
-  summaryLine,
 } from "../logic";
 import { S } from "../strings";
 import { useInfo } from "./info";
@@ -45,7 +50,7 @@ export function NowPlaying(props: Props) {
     props;
   const p = scope.profile;
   const info = {
-    frameGen: useInfo(S.frameGenInfo),
+    frameGen: useInfo(showHaqEngineOptions(scope) ? S.frameGenHaqInfo : S.frameGenInfo),
     toggle: useInfo(S.frameGenToggleInfo),
     preset: useInfo(S.presetInfo),
     fpsCap: useInfo(S.fpsCapInfo),
@@ -55,7 +60,9 @@ export function NowPlaying(props: Props) {
     tip: useInfo(frameLimitTip(p.multiplier)),
     overlay: useInfo(S.overlayNote),
   };
-  const summary = `${scope.enabled ? summaryLine(p) : "Off"}${saved ? `  ${S.saved}` : ""}`;
+  const summary = `${scopeSummary(scope)}${saved ? `  ${S.saved}` : ""}`;
+  const haqActive = showHaqEngineOptions(scope);
+  const warning = scope.enabled ? capWarning(scope.fps_cap ?? 0, engineMultiplier(p.multiplier)) : null;
   return (
     <>
       {running ? (
@@ -101,7 +108,7 @@ export function NowPlaying(props: Props) {
           />
         </PanelSectionRow>
       )}
-      {scope.enabled && (
+      {scope.enabled && !haqActive && (
         <SegmentedChoice
           label={S.preset}
           description={p.preset ? info.preset : S.presetCustom}
@@ -121,8 +128,10 @@ export function NowPlaying(props: Props) {
         value={String(scope.fps_cap ?? 0)}
         onChange={(v) => onFpsCap(Number(v))}
       />
-      {showHaqEngineOptions(scope) && <HaqEngineCapRows scope={scope} onOption={onHaqEngineOption} />}
-      {scope.enabled && info.tip && <Hint>{info.tip}</Hint>}
+      {haqActive && (
+        <HaqEngineCapRows scope={scope} version={haqengine.status?.version ?? null} onOption={onHaqEngineOption} />
+      )}
+      {warning ? <Hint>{warning}</Hint> : scope.enabled && info.tip && <Hint>{info.tip}</Hint>}
       {scope.enabled && info.overlay && <Hint>{info.overlay}</Hint>}
       {scope.game && scope.scope === "game" && (
         <>
@@ -156,9 +165,11 @@ function HaqEngineFeatureRows({ scope, onOption }: OptionRowsProps) {
   const info = { auto: useInfo(S.hqAutoInfo), overlay: useInfo(S.hqOverlayInfo), extraImage: useInfo(S.hqExtraImageInfo) };
   return (
     <>
-      <PanelSectionRow>
-        <ToggleField label={S.hqAuto} description={info.auto} checked={o.auto} onChange={(v) => onOption("auto", v)} />
-      </PanelSectionRow>
+      {showAutoMultiplier(scope) && (
+        <PanelSectionRow>
+          <ToggleField label={S.hqAuto} description={info.auto} checked={o.auto} onChange={(v) => onOption("auto", v)} />
+        </PanelSectionRow>
+      )}
       <PanelSectionRow>
         <ToggleField label={S.hqOverlay} description={info.overlay} checked={o.overlay} onChange={(v) => onOption("overlay", v)} />
       </PanelSectionRow>
@@ -171,14 +182,33 @@ function HaqEngineFeatureRows({ scope, onOption }: OptionRowsProps) {
   );
 }
 
-function HaqEngineCapRows({ scope, onOption }: OptionRowsProps) {
+function HaqEngineCapRows({ scope, version, onOption }: OptionRowsProps & { version: string | null }) {
   const o = scope.haqengine_options;
-  const info = { engineCap: useInfo(S.hqEngineCapInfo), loadCap: useInfo(S.hqLoadCapInfo) };
+  const info = { engineCap: useInfo(S.hqEngineCapInfo), lowLatency: useInfo(S.hqLowLatencyInfo), loadCap: useInfo(S.hqLoadCapInfo) };
+  const engineCap = engineCapRule(scope);
+  const lowLatency = lowLatencyRule(scope);
   return (
     <>
       <PanelSectionRow>
-        <ToggleField label={S.hqEngineCap} description={info.engineCap} checked={o.engine_cap} onChange={(v) => onOption("engine_cap", v)} />
+        <ToggleField
+          label={S.hqEngineCap}
+          description={engineCap.reason ?? info.engineCap}
+          disabled={engineCap.disabled}
+          checked={engineCap.checked}
+          onChange={(v) => onOption("engine_cap", v)}
+        />
       </PanelSectionRow>
+      {supportsLowLatency(version) && (
+        <PanelSectionRow>
+          <ToggleField
+            label={S.hqLowLatency}
+            description={lowLatency.reason ?? info.lowLatency}
+            disabled={lowLatency.disabled}
+            checked={lowLatency.checked}
+            onChange={(v) => onOption("low_latency", v)}
+          />
+        </PanelSectionRow>
+      )}
       <SegmentedChoice
         label={S.hqLoadCap}
         description={info.loadCap}

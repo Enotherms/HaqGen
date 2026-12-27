@@ -63,6 +63,7 @@ describe("PRESET_LABELS", () => {
 
 
 
+import { capWarning, engineCapRule, lowLatencyRule, scopeSummary, showAutoMultiplier, supportsLowLatency } from "./logic";
 import { frameLimitTip, PRESET_ORDER, RESTART, restartBanner, restartPending, summaryLine } from "./logic";
 
 describe("RESTART notes", () => {
@@ -387,5 +388,56 @@ describe("showExtraImage", () => {
     expect(showExtraImage({ engine: "haqengine", haqengine_multiplier: 2 })).toBe(true);
     expect(showExtraImage({ engine: "haqengine", haqengine_multiplier: 3 })).toBe(false);
     expect(showExtraImage({ engine: "lsfg", haqengine_multiplier: null })).toBe(false);
+  });
+});
+
+describe("HaqEngine option rules", () => {
+  const scope = (over: object = {}) => ({
+    enabled: true,
+    engine: "haqengine" as const,
+    haqengine_installed: true,
+    haqengine_multiplier: 2,
+    fps_cap: 45,
+    haqengine_options: { auto: true, overlay: false, engine_cap: true, extra_image: false, low_latency: true, load_cap: 0 },
+    ...over,
+  });
+
+  it("offers the engine cap only with an FPS cap", () => {
+    expect(engineCapRule(scope())).toEqual({ disabled: false, checked: true, reason: null });
+    expect(engineCapRule(scope({ fps_cap: 0 }))).toEqual({ disabled: true, checked: false, reason: "Pick an FPS cap first." });
+  });
+
+  it("offers low latency only while HaqEngine holds an FPS cap", () => {
+    const off = { disabled: true, checked: false, reason: "Needs an FPS cap and Cap in HaqEngine." };
+    expect(lowLatencyRule(scope())).toEqual({ disabled: false, checked: true, reason: null });
+    expect(lowLatencyRule(scope({ fps_cap: 0 }))).toEqual(off);
+    expect(lowLatencyRule(scope({ haqengine_options: { ...scope().haqengine_options, engine_cap: false } }))).toEqual(off);
+  });
+
+  it("knows which HaqEngine releases have low latency", () => {
+    expect(supportsLowLatency("0.2.4")).toBe(false);
+    expect(supportsLowLatency("0.2.5")).toBe(true);
+    expect(supportsLowLatency("0.10.0")).toBe(true);
+    expect(supportsLowLatency("1.0.0")).toBe(true);
+    expect(supportsLowLatency(null)).toBe(false);
+  });
+
+  it("offers the automatic multiplier only above 2x", () => {
+    expect(showAutoMultiplier({ haqengine_multiplier: 2 })).toBe(false);
+    expect(showAutoMultiplier({ haqengine_multiplier: 3 })).toBe(true);
+  });
+
+  it("names HaqEngine in the summary instead of lsfg-vk settings", () => {
+    const profile = { multiplier: 3, preset: "balanced", performance_mode: false };
+    expect(scopeSummary({ ...scope(), profile })).toBe("3x · HaqEngine");
+    expect(scopeSummary({ ...scope({ engine: "lsfg" }), profile })).toBe("3x · Balanced · Standard model");
+    expect(scopeSummary({ ...scope({ enabled: false }), profile })).toBe("Off");
+  });
+
+  it("warns when cap times multiplier is more than the screen shows", () => {
+    expect(capWarning(45, 2)).toBe(null);
+    expect(capWarning(30, 3)).toBe(null);
+    expect(capWarning(0, 4)).toBe(null);
+    expect(capWarning(60, 3)).toBe("60 FPS at 3x is 180, more than a 90 Hz screen shows.");
   });
 });

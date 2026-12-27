@@ -312,6 +312,40 @@ def test_extra_image_is_off_without_its_marker(setup):
     assert run_extra(script, home) == "unset"
 
 
+def run_var(script: Path, home: Path, name: str) -> str:
+    env = {"HOME": str(home), "PATH": os.environ["PATH"], "SteamAppId": "9"}
+    out = subprocess.run([str(script), "sh", "-c", f'printf "%s" "${{{name}-unset}}"'], env=env, capture_output=True, text=True, timeout=10)
+    assert out.returncode == 0, out.stderr
+    return out.stdout
+
+
+@pytest.mark.parametrize(
+    "markers,expected",
+    [
+        ({"hq-lowlatency": "", "hq-enginecap": "", "fpscap": "45"}, "1"),
+        ({"hq-lowlatency": "", "fpscap": "45"}, "unset"),
+        ({"hq-lowlatency": "", "hq-enginecap": ""}, "unset"),
+        ({"hq-enginecap": "", "fpscap": "45"}, "unset"),
+    ],
+)
+def test_low_latency_needs_the_engine_cap_and_an_fps_cap(setup, markers, expected):
+    home, script, games = setup
+    install_haqengine_layer(home)
+    (games / "default.haqengine").write_text("2")
+    for name, text in markers.items():
+        (games / f"default.{name}").write_text(text)
+    assert run_var(script, home, "HAQENGINE_LOW_LATENCY") == expected
+
+
+@pytest.mark.parametrize("multiplier,expected", [("2", "unset"), ("3", "auto"), ("4", "auto")])
+def test_automatic_multiplier_needs_more_than_2x(setup, multiplier, expected):
+    home, script, games = setup
+    install_haqengine_layer(home)
+    (games / "default.haqengine").write_text(multiplier)
+    (games / "default.hq-auto").write_text("")
+    assert run_var(script, home, "HAQENGINE_CADENCE") == expected
+
+
 def test_bad_load_cap_marker_is_ignored(setup):
     home, script, games = setup
     install_haqengine_layer(home)

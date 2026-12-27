@@ -24,6 +24,7 @@ export const S = {
   resetAndRemove: "Reset and remove",
   source: "GitHub",
   frameGenInfo: "2x–4x apply right away.",
+  frameGenHaqInfo: "Restart the game to apply.",
   preset: "Preset",
   presetCustom: "Custom",
   presetInfo: "Applies now.",
@@ -39,6 +40,8 @@ export const S = {
   hqEngineCapInfo: "HaqEngine holds the FPS cap, in any game.",
   hqExtraImage: "Extra image",
   hqExtraImageInfo: "Steadier frames at 2x, with slightly more delay.",
+  hqLowLatency: "Low latency",
+  hqLowLatencyInfo: "Less delay. Uneven games may stutter more.",
   hqLoadCap: "GPU load limit",
   hqLoadCapInfo: "Lowers the cap while the GPU is this busy.",
 

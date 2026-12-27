@@ -1027,7 +1027,7 @@ def test_remove_haqengine_reports_a_failed_removal_as_such(paths, tmp_path, monk
 
 
 def test_haqengine_options_default_off(paths):
-    assert service.get_scope(paths, None, None)["haqengine_options"] == {"auto": False, "overlay": False, "engine_cap": False, "extra_image": False, "load_cap": 0}
+    assert service.get_scope(paths, None, None)["haqengine_options"] == {"auto": False, "overlay": False, "engine_cap": False, "extra_image": False, "low_latency": False, "load_cap": 0}
 
 
 def test_haqengine_options_write_markers_and_scope_reports_them(paths):
@@ -1036,16 +1036,17 @@ def test_haqengine_options_write_markers_and_scope_reports_them(paths):
     assert service.set_haqengine_option(paths, 7, "overlay", True)["ok"] is True
     assert service.set_haqengine_option(paths, 7, "engine_cap", True)["ok"] is True
     assert service.set_haqengine_option(paths, 7, "extra_image", True)["ok"] is True
+    assert service.set_haqengine_option(paths, 7, "low_latency", True)["ok"] is True
     assert service.set_haqengine_option(paths, 7, "load_cap", 90)["ok"] is True
     assert (games_dir(paths) / "7.hq-loadcap").read_text().strip() == "90"
-    assert service.get_scope(paths, 7, "G")["haqengine_options"] == {"auto": True, "overlay": True, "engine_cap": True, "extra_image": True, "load_cap": 90}
+    assert service.get_scope(paths, 7, "G")["haqengine_options"] == {"auto": True, "overlay": True, "engine_cap": True, "extra_image": True, "low_latency": True, "load_cap": 90}
     assert service.get_scope(paths, None, None)["haqengine_options"]["auto"] is False
 
 
 def test_haqengine_options_turn_off(paths):
-    for name, on in [("auto", True), ("overlay", True), ("engine_cap", True), ("extra_image", True), ("load_cap", 85)]:
+    for name, on in [("auto", True), ("overlay", True), ("engine_cap", True), ("extra_image", True), ("low_latency", True), ("load_cap", 85)]:
         service.set_haqengine_option(paths, None, name, on)
-    for name, off in [("auto", False), ("overlay", False), ("engine_cap", False), ("extra_image", False), ("load_cap", 0)]:
+    for name, off in [("auto", False), ("overlay", False), ("engine_cap", False), ("extra_image", False), ("low_latency", False), ("load_cap", 0)]:
         assert service.set_haqengine_option(paths, None, name, off)["ok"] is True
     assert not any(games_dir(paths).glob("default.hq-*"))
 

@@ -152,6 +152,61 @@ export function showExtraImage(scope: { engine: "lsfg" | "haqengine"; haqengine_
   return scope.engine === "haqengine" && scope.haqengine_multiplier === 2;
 }
 
+export interface OptionRule {
+  disabled: boolean;
+  checked: boolean;
+  reason: string | null;
+}
+
+interface CapScope {
+  fps_cap: number;
+  haqengine_options: { engine_cap: boolean; low_latency: boolean };
+}
+
+function rule(ready: boolean, saved: boolean, reason: string): OptionRule {
+  return { disabled: !ready, checked: ready && saved, reason: ready ? null : reason };
+}
+
+export function engineCapRule(scope: CapScope): OptionRule {
+  return rule(scope.fps_cap > 0, scope.haqengine_options.engine_cap, "Pick an FPS cap first.");
+}
+
+export function lowLatencyRule(scope: CapScope): OptionRule {
+  const ready = scope.fps_cap > 0 && scope.haqengine_options.engine_cap;
+  return rule(ready, scope.haqengine_options.low_latency, "Needs an FPS cap and Cap in HaqEngine.");
+}
+
+const LOW_LATENCY_SINCE = [0, 2, 5];
+
+export function supportsLowLatency(version: string | null): boolean {
+  if (!version) return false;
+  const parts = version.split(".").map(Number);
+  for (let i = 0; i < LOW_LATENCY_SINCE.length; i++) {
+    const have = parts[i] ?? 0;
+    if (have !== LOW_LATENCY_SINCE[i]) return have > LOW_LATENCY_SINCE[i];
+  }
+  return true;
+}
+
+export function showAutoMultiplier(scope: { haqengine_multiplier: number | null }): boolean {
+  return (scope.haqengine_multiplier ?? 0) > 2;
+}
+
+export function scopeSummary(scope: {
+  enabled: boolean;
+  engine: "lsfg" | "haqengine";
+  haqengine_installed: boolean;
+  profile: { multiplier: number; preset: string | null; performance_mode: boolean };
+}): string {
+  if (!scope.enabled) return "Off";
+  return showHaqEngineOptions(scope) ? `${scope.profile.multiplier}x · HaqEngine` : summaryLine(scope.profile);
+}
+
+export function capWarning(cap: number, multiplier: number, refreshHz = 90): string | null {
+  const output = cap * multiplier;
+  return output > refreshHz ? `${cap} FPS at ${multiplier}x is ${output}, more than a ${refreshHz} Hz screen shows.` : null;
+}
+
 export const LOAD_CAPS = [0, 80, 85, 90, 95] as const;
 
 export function loadCapLabel(cap: number): string {
