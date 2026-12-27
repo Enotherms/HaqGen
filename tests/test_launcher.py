@@ -286,6 +286,32 @@ def test_engine_cap_moves_the_fps_cap_into_haqengine(setup):
     assert (got["cap"], got["vkd3d"], got["dxvk"]) == ("30", "unset", "unset")
 
 
+EXTRA = 'printf "%s" "${HAQENGINE_EXTRA_IMAGES-unset}"'
+
+
+def run_extra(script: Path, home: Path) -> str:
+    env = {"HOME": str(home), "PATH": os.environ["PATH"], "SteamAppId": "9"}
+    out = subprocess.run([str(script), "sh", "-c", EXTRA], env=env, capture_output=True, text=True, timeout=10)
+    assert out.returncode == 0, out.stderr
+    return out.stdout
+
+
+@pytest.mark.parametrize("multiplier,expected", [("2", "1"), ("3", "unset"), ("4", "unset")])
+def test_extra_image_applies_only_at_2x(setup, multiplier, expected):
+    home, script, games = setup
+    install_haqengine_layer(home)
+    (games / "default.haqengine").write_text(multiplier)
+    (games / "default.hq-extraimage").write_text("")
+    assert run_extra(script, home) == expected
+
+
+def test_extra_image_is_off_without_its_marker(setup):
+    home, script, games = setup
+    install_haqengine_layer(home)
+    (games / "default.haqengine").write_text("2")
+    assert run_extra(script, home) == "unset"
+
+
 def test_bad_load_cap_marker_is_ignored(setup):
     home, script, games = setup
     install_haqengine_layer(home)

@@ -65,6 +65,9 @@ case "$haq" in
     if [ -e "$dir/$scope.hq-enginecap" ]; then
       engine_cap=1
     fi
+    if [ "$haq" = 2 ] && [ -e "$dir/$scope.hq-extraimage" ]; then
+      export HAQENGINE_EXTRA_IMAGES=1
+    fi
     ;;
 esac
 if [ -z "$off" ] && [ ! -e "$dir/$scope.gamescope-wsi" ]; then

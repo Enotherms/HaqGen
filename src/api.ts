@@ -89,6 +89,7 @@ export interface HaqEngineOptions {
   auto: boolean;
   overlay: boolean;
   engine_cap: boolean;
+  extra_image: boolean;
   load_cap: number;
 }
 

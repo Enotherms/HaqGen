@@ -37,6 +37,8 @@ export const S = {
   hqOverlayInfo: "Shows multiplier, FPS and GPU time.",
   hqEngineCap: "Cap in HaqEngine",
   hqEngineCapInfo: "HaqEngine holds the FPS cap, in any game.",
+  hqExtraImage: "Extra image",
+  hqExtraImageInfo: "Steadier frames at 2x, with slightly more delay.",
   hqLoadCap: "GPU load limit",
   hqLoadCapInfo: "Lowers the cap while the GPU is this busy.",
 

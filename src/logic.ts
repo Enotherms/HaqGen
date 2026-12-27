@@ -148,6 +148,10 @@ export function showHaqEngineOptions(scope: { enabled: boolean; engine: "lsfg" |
   return scope.enabled && scope.engine === "haqengine" && scope.haqengine_installed;
 }
 
+export function showExtraImage(scope: { engine: "lsfg" | "haqengine"; haqengine_multiplier: number | null }): boolean {
+  return scope.engine === "haqengine" && scope.haqengine_multiplier === 2;
+}
+
 export const LOAD_CAPS = [0, 80, 85, 90, 95] as const;
 
 export function loadCapLabel(cap: number): string {

@@ -16,6 +16,7 @@ import {
   scopeLine,
   scopeTitle,
   engineRowKind,
+  showExtraImage,
   showHaqEngineOptions,
   summaryLine,
 } from "../logic";
@@ -152,7 +153,7 @@ type OptionRowsProps = { scope: ScopeResult; onOption: (name: HaqEngineOption, v
 
 function HaqEngineFeatureRows({ scope, onOption }: OptionRowsProps) {
   const o = scope.haqengine_options;
-  const info = { auto: useInfo(S.hqAutoInfo), overlay: useInfo(S.hqOverlayInfo) };
+  const info = { auto: useInfo(S.hqAutoInfo), overlay: useInfo(S.hqOverlayInfo), extraImage: useInfo(S.hqExtraImageInfo) };
   return (
     <>
       <PanelSectionRow>
@@ -161,6 +162,11 @@ function HaqEngineFeatureRows({ scope, onOption }: OptionRowsProps) {
       <PanelSectionRow>
         <ToggleField label={S.hqOverlay} description={info.overlay} checked={o.overlay} onChange={(v) => onOption("overlay", v)} />
       </PanelSectionRow>
+      {showExtraImage(scope) && (
+        <PanelSectionRow>
+          <ToggleField label={S.hqExtraImage} description={info.extraImage} checked={o.extra_image} onChange={(v) => onOption("extra_image", v)} />
+        </PanelSectionRow>
+      )}
     </>
   );
 }

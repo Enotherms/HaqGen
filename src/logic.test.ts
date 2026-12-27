@@ -341,7 +341,7 @@ describe("engineRowKind", () => {
   });
 });
 
-import { LOAD_CAPS, loadCapLabel, showHaqEngineOptions } from "./logic";
+import { LOAD_CAPS, loadCapLabel, showExtraImage, showHaqEngineOptions } from "./logic";
 
 describe("showHaqEngineOptions", () => {
   it("shows only while frame generation runs on an installed HaqEngine", () => {
@@ -379,5 +379,13 @@ describe("restartPending", () => {
   it("ignores Gamescope compatibility while frame generation is off", () => {
     expect(restartPending({ ...scope, enabled: false, gamescope_compat: false }, { ...same, engine: "off", gamescope_compat: false })).toBe(false);
     expect(restartPending(scope, { ...same, gamescope_compat: false })).toBe(true);
+  });
+});
+
+describe("showExtraImage", () => {
+  it("is offered only while HaqEngine runs at 2x", () => {
+    expect(showExtraImage({ engine: "haqengine", haqengine_multiplier: 2 })).toBe(true);
+    expect(showExtraImage({ engine: "haqengine", haqengine_multiplier: 3 })).toBe(false);
+    expect(showExtraImage({ engine: "lsfg", haqengine_multiplier: null })).toBe(false);
   });
 });
